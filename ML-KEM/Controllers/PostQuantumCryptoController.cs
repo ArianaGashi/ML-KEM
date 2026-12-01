@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using ML_KEM.Enums;
 using ML_KEM.Interfaces;
+using ML_KEM.Benchmarking;
 using ML_KEM.Model;
+using System.Diagnostics;
 using System.Text;
 
 namespace ML_KEM.Controllers
@@ -46,11 +48,13 @@ namespace ML_KEM.Controllers
         {
             try
             {
+                var start = Stopwatch.GetTimestamp();
                 var enc = _svc.Encrypt(new EncryptRequestModel
                 {
                     ReceiverPublicKeyBase64 = req.ReceiverPublicKeyBase64,
                     PlaintextBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(req.Text))
-                }, req.Level);
+                }, req.Level, out var encapsulationTime);
+                ServerTiming.Record(HttpContext, encapsulationTime, Stopwatch.GetElapsedTime(start));
                 return Ok(enc);
             }
             catch (Exception ex)

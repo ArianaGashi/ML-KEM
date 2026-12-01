@@ -1,0 +1,13 @@
+source,platform,runtime,level,measure,mean_ms,min_ms,max_ms,sd_ms,n,note
+Kurtaliqi et al. V1.5 Table 5,Intel i5-13400 / Windows 11 Pro / x86-64,net9.0,ML-KEM-512,backend_encapsulation,0.0649,0.0406,2.4258,0.0217,1000,published value; Stopwatch around the service-level encryption call
+Kurtaliqi et al. V1.5 Table 5,Intel i5-13400 / Windows 11 Pro / x86-64,net9.0,ML-KEM-768,backend_encapsulation,0.0723,0.0605,1.1364,0.0189,1000,published value; Stopwatch around the service-level encryption call
+Kurtaliqi et al. V1.5 Table 5,Intel i5-13400 / Windows 11 Pro / x86-64,net9.0,ML-KEM-1024,backend_encapsulation,0.0789,0.0697,2.0904,0.0246,1000,published value; Stopwatch around the service-level encryption call
+Kurtaliqi et al. V1.5 Table 6,Intel i5-13400 / Windows 11 Pro / x86-64,net9.0,ML-KEM-512,backend_decapsulation,0.0485,0.0281,0.9643,0.0172,1000,published value; Stopwatch around the service-level decryption call
+Kurtaliqi et al. V1.5 Table 6,Intel i5-13400 / Windows 11 Pro / x86-64,net9.0,ML-KEM-768,backend_decapsulation,0.1364,0.1183,2.1401,0.0315,1000,published value; Stopwatch around the service-level decryption call
+Kurtaliqi et al. V1.5 Table 6,Intel i5-13400 / Windows 11 Pro / x86-64,net9.0,ML-KEM-1024,backend_decapsulation,0.1842,0.1254,12.0408,0.0679,1000,published value; Stopwatch around the service-level decryption call
+Kurtaliqi et al. V1.5 Table 10,Intel i5-13400 / Windows 11 Pro / x86-64,net9.0,ML-KEM-512,backend_keygen,0.1124,0.0851,1.8427,0.0632,1000,published value
+Kurtaliqi et al. V1.5 Table 10,Intel i5-13400 / Windows 11 Pro / x86-64,net9.0,ML-KEM-768,backend_keygen,0.1347,0.1023,2.1945,0.0718,1000,published value
+Kurtaliqi et al. V1.5 Table 10,Intel i5-13400 / Windows 11 Pro / x86-64,net9.0,ML-KEM-1024,backend_keygen,0.1589,0.1214,3.0672,0.0896,1000,published value
+Kurtaliqi et al. V1.5 Table 4,Intel i5-13400 / Windows 11 Pro / x86-64,net9.0,ML-KEM-512,e2e_latency,2.39,1.57,12.97,0.84,500,published value; Angular 19 in Chrome 121 to .NET 9 over HTTPS loopback
+Kurtaliqi et al. V1.5 Table 4,Intel i5-13400 / Windows 11 Pro / x86-64,net9.0,ML-KEM-768,e2e_latency,2.84,1.76,16.43,1.02,500,published value; Angular 19 in Chrome 121 to .NET 9 over HTTPS loopback
+Kurtaliqi et al. V1.5 Table 4,Intel i5-13400 / Windows 11 Pro / x86-64,net9.0,ML-KEM-1024,e2e_latency,2.92,1.76,43.25,1.24,500,published value; Angular 19 in Chrome 121 to .NET 9 over HTTPS loopback

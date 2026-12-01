@@ -87,7 +87,18 @@
         </svg>
         <span>Info</span>
       </button>
+      <button class="tab" [class.active]="activeTab === 'benchmark'" (click)="setTab('benchmark')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <span>Benchmark</span>
+      </button>
     </nav>
+
+    <!-- Benchmark Tab (end-to-end measurement, research extension) -->
+    @if (activeTab === 'benchmark') {
+      <app-benchmark />
+    }
 
     <!-- Keys Tab -->
     @if (activeTab === 'keys') {
