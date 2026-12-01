@@ -8,6 +8,7 @@ import {
   EncryptResponse,
   AlgorithmInfo 
 } from './services/crypto.service';
+import { BenchmarkComponent } from './benchmark/benchmark.component';
 
 interface KeyPair {
   publicKey: string;
@@ -31,13 +32,13 @@ interface EncryptedMessage {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, BenchmarkComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit {
   // Tab state
-  activeTab: 'encrypt' | 'decrypt' | 'keys' | 'info' = 'keys';
+  activeTab: 'encrypt' | 'decrypt' | 'keys' | 'info' | 'benchmark' = 'keys';
   
   // Security levels
   levels: { value: MlKemLevel; label: string; bits: string }[] = [
@@ -94,7 +95,7 @@ export class AppComponent implements OnInit {
     });
   }
 
-  setTab(tab: 'encrypt' | 'decrypt' | 'keys' | 'info'): void {
+  setTab(tab: 'encrypt' | 'decrypt' | 'keys' | 'info' | 'benchmark'): void {
     this.activeTab = tab;
     this.clearMessages();
   }
