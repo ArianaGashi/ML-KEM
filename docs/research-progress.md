@@ -62,6 +62,8 @@ by ≥ 5 %. Statistical significance is reported separately; both must be stated
 - **macOS serves HTTPS with TLS 1.2**, not 1.3: .NET on macOS uses Apple's TLS stack, which (in .NET) does not offer
   TLS 1.3 server-side. The original Windows setup most likely negotiated TLS 1.3. With keep-alive the handshake is
   amortized, but this is a platform difference that must be reported. Protocol and TLS version are recorded per run.
+- **Bouncy Castle 2.6.2's ML-KEM and Keccak code is scalar managed C# (no SIMD intrinsics)**, verified in the
+  `release-2.6.2` sources. Platform differences therefore reflect CPU, OS and JIT, not different vector code paths.
 - **The client defines "end-to-end".** In a pilot, a headless k6 client completed loopback requests in well under 1 ms,
   versus ≈ 2.4–2.9 ms reported for the original Angular/Chrome client. The encapsulation share of latency therefore
   depends strongly on the client stack; both clients are measured (decision 12).
@@ -82,7 +84,8 @@ by ≥ 5 %. Statistical significance is reported separately; both must be stated
 | Angular Benchmark tab (browser replication), `serve` command, browser analysis | done |
 | Full automated run (backend, k6 E2E, load) | pending (≈ 7 h overnight) |
 | Browser replication runs (manual, Chrome) | pending |
-| Literature review and extended paper | pending |
+| Literature review (31 verified references, gap analysis): `docs/literature-review.md`, `paper/references.bib` | done |
+| Extended paper (LaTeX) | pending (results sections after data) |
 
 ## Resolved decisions (2026-12-01, with the author)
 
