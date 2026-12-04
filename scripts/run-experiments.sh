@@ -18,7 +18,7 @@
 #   LEVELS="512 768 1024"
 #   RUNS=5                   independent runs (fresh process each)
 #   BACKEND_WARMUP=1000  BACKEND_ITERATIONS=10000
-#   E2E_WARMUP=1000      E2E_REQUESTS=5000
+#   E2E_WARMUP=1000      E2E_REQUESTS=5000   E2E_PREWARM_ROUNDS=3  E2E_SETTLE=5 (pre-warm bursts per level, then s idle)
 #   LOAD_VUS="1 10 50 100 500"  LOAD_WARMUP=15s  LOAD_DURATION=60s
 #   LOAD_RUNTIMES (default: $RUNTIMES)  LOAD_LEVELS (default: $LEVELS)  LOAD_RUNS (default: 5)
 #   COOLDOWN=20              seconds idle between processes (thermal recovery)
@@ -34,6 +34,8 @@ BACKEND_WARMUP="${BACKEND_WARMUP:-1000}"
 BACKEND_ITERATIONS="${BACKEND_ITERATIONS:-10000}"
 E2E_WARMUP="${E2E_WARMUP:-1000}"
 E2E_REQUESTS="${E2E_REQUESTS:-5000}"
+E2E_PREWARM_ROUNDS="${E2E_PREWARM_ROUNDS:-3}"
+E2E_SETTLE="${E2E_SETTLE:-5}"
 LOAD_VUS="${LOAD_VUS:-1 10 50 100 500}"
 LOAD_WARMUP="${LOAD_WARMUP:-15s}"
 LOAD_DURATION="${LOAD_DURATION:-60s}"
@@ -167,8 +169,22 @@ run_e2e() {
     for tfm in $(rotated "$run" $RUNTIMES); do
       local dir="$OUT/e2e/$tfm/run$run"; mkdir -p "$dir"
       start_api "$tfm" "$dir/metrics.csv" "$dir/api.log"
-      local order; order=$(shuffled "$run" $LEVELS)
+      # Level order: balanced rotation (each level first/middle/last equally often across runs).
+      local order; order=$(rotated "$run" $LEVELS)
       log "e2e run $run/$RUNS $tfm level order: $order"
+      # Pre-warm every level in separate k6 processes (bursts with short pauses), then idle. Tiered JIT
+      # installs optimized code only after a quiet period with no new tier-0 compilation; one continuous
+      # sequential stream can stay on unoptimized code for thousands of requests (see decision 14).
+      mkdir -p "$dir/prewarm"
+      for round in $(seq 1 "$E2E_PREWARM_ROUNDS"); do
+        for lvl in $order; do
+          "$K6" run --quiet -e LEVEL="MLKem$lvl" -e WARMUP="$E2E_WARMUP" -e REQUESTS=0 \
+            -e RUNTIME="$tfm" -e RUN="$run" -e BASE_URL="$BASE_URL" \
+            -e OUT="$dir/prewarm/round$round-ML-KEM-$lvl.summary.json" \
+            "$ROOT/load/e2e-sequential.js" >>"$dir/k6.log" 2>&1 || log "pre-warm $lvl: k6 exit $?"
+        done
+      done
+      sleep "$E2E_SETTLE"
       for lvl in $order; do
         "$K6" run --quiet -e LEVEL="MLKem$lvl" -e WARMUP="$E2E_WARMUP" -e REQUESTS="$E2E_REQUESTS" \
           -e RUNTIME="$tfm" -e RUN="$run" -e BASE_URL="$BASE_URL" -e OUT="$dir/ML-KEM-$lvl.summary.json" \

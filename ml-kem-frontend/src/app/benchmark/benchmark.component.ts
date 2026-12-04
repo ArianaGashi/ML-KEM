@@ -37,6 +37,7 @@ interface Sample {
         <div class="form-group"><label>Run number</label><input class="input" type="number" min="1" [(ngModel)]="run" [disabled]="running" /></div>
         <div class="form-group"><label>Levels (in this order)</label><input class="input" [(ngModel)]="levelsText" [disabled]="running" /></div>
         <div class="form-group"><label>Warm-up requests</label><input class="input" type="number" min="0" [(ngModel)]="warmup" [disabled]="running" /></div>
+        <div class="form-group"><label>Pre-warm rounds (unrecorded bursts per level, then 5 s idle)</label><input class="input" type="number" min="0" [(ngModel)]="prewarmRounds" [disabled]="running" /></div>
         <div class="form-group"><label>Measured requests</label><input class="input" type="number" min="1" [(ngModel)]="requests" [disabled]="running" /></div>
         <button class="btn btn-primary" (click)="start()" [disabled]="running">Run</button>
         @if (running) { <button class="btn" (click)="cancel = true">Cancel</button> }
@@ -58,6 +59,9 @@ export class BenchmarkComponent {
   levelsText = 'MLKem512,MLKem768,MLKem1024';
   warmup = 1000;
   requests = 5000;
+  // Same pre-warm as the k6 E2E: tiered JIT installs optimized code only after a quiet period, which one
+  // continuous request stream may never provide. Bursts with pauses let it finish before measuring.
+  prewarmRounds = 3;
   running = false;
   cancel = false;
   status = 'Idle.';
@@ -69,6 +73,15 @@ export class BenchmarkComponent {
     this.finished = [];
     try {
       const levels = this.levelsText.split(',').map(l => l.trim()).filter(Boolean) as MlKemLevel[];
+      for (let round = 1; round <= this.prewarmRounds && !this.cancel; round++) {
+        for (const level of levels) {
+          if (this.cancel) break;
+          this.status = `Pre-warm round ${round}/${this.prewarmRounds}: ${level}`;
+          await this.prewarm(level);
+          await sleep(1000);
+        }
+      }
+      if (this.prewarmRounds > 0 && !this.cancel) { this.status = 'Settling (5 s)...'; await sleep(5000); }
       for (const level of levels) {
         if (this.cancel) break;
         await this.runLevel(level);
@@ -78,6 +91,14 @@ export class BenchmarkComponent {
       this.status = `Error: ${e instanceof Error ? e.message : String(e)}`;
     } finally {
       this.running = false;
+    }
+  }
+
+  private async prewarm(level: MlKemLevel): Promise<void> {
+    const keys = await firstValueFrom(this.http.get<KeyPairResponse>(`${this.apiUrl}/keys/${level}`));
+    const body = { text: 'Post-quantum readiness benchmark message (ML-KEM + AES-GCM).', receiverPublicKeyBase64: keys.publicKeyBase64, level };
+    for (let i = 0; i < this.warmup && !this.cancel; i++) {
+      await firstValueFrom(this.http.post(`${this.apiUrl}/encrypt`, body, { observe: 'response' }));
     }
   }
 
@@ -107,7 +128,7 @@ export class BenchmarkComponent {
         s.clientMs.toFixed(4), s.status, s.srvTotal ?? '', s.srvSvc ?? '', s.srvKem ?? ''].join(','))].join('\n');
     download(`${stem}.csv`, csv + '\n', 'text/csv');
     download(`${stem}.json`, JSON.stringify({
-      schema: 'mlkem-browser-benchmark/1', runtime: this.runtime, run: this.run, level, warmup: this.warmup,
+      schema: 'mlkem-browser-benchmark/1', runtime: this.runtime, run: this.run, level, warmup: this.warmup, prewarmRounds: this.prewarmRounds,
       requests: this.requests, apiUrl: this.apiUrl, userAgent: navigator.userAgent, startedUtc,
       finishedUtc: new Date().toISOString(), timerResolutionNote: 'performance.now() (browser may coarsen timer precision)',
     }, null, 1), 'application/json');
@@ -141,4 +162,8 @@ function download(name: string, content: string, type: string): void {
   a.download = name;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
 }

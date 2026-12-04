@@ -54,8 +54,9 @@ LOAD_VUS="1 50" LOAD_WARMUP=3s LOAD_DURATION=5s LOAD_RUNS=1 LOAD_LEVELS=768 COOL
 SESSION=study-2026-12 scripts/run-experiments.sh serve net11.0 1             # one runtime + run at a time
 ```
 1. In Chrome, open `https://127.0.0.1:7123/api/PostQuantumCrypto/algorithms` once and accept the self-signed certificate.
-2. Open `http://localhost:4200`, tab **Benchmark**: set runtime label and run number, keep 1000 warm-up / 5000 requests,
-   click **Run** and leave the tab in the foreground until "Done." (background tabs are throttled).
+2. Open `http://localhost:4200`, tab **Benchmark**: set runtime label and run number, keep 3 pre-warm rounds,
+   1000 warm-up / 5000 requests, click **Run** and leave the tab in the foreground until "Done." (background tabs are
+   throttled). The pre-warm is required: without pauses, tiered JIT may not install optimized code (decision 14).
 3. Move the downloaded `browser_<tfm>_run<k>_*.csv/.json` files into `results/raw/<session>/browser/<tfm>/run<k>/`.
 4. Ctrl-C the script; repeat for each runtime (net9.0, net10.0, net11.0) and run 1–5, rotating the runtime order.
    Change the level order per run (e.g. run 1: 512,768,1024; run 2: 768,1024,512; ...).

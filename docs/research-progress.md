@@ -67,6 +67,15 @@ by ≥ 5 %. Statistical significance is reported separately; both must be stated
 - **The client defines "end-to-end".** In a pilot, a headless k6 client completed loopback requests in well under 1 ms,
   versus ≈ 2.4–2.9 ms reported for the original Angular/Chrome client. The encapsulation share of latency therefore
   depends strongly on the client stack; both clients are measured (decision 12).
+- **Tiered JIT can keep a sequential request stream on unoptimized code** (found in the first full run, 2026-12-03).
+  In 16 of 45 sequential E2E blocks the server-side `kem` time was a constant 6–7× the backend value for the whole
+  block (e.g. ≈ 220 µs instead of ≈ 31 µs for ML-KEM-768), always in the first k6 process(es) after server start.
+  Diagnosis on .NET 10, same level in one process, three consecutive k6 processes: 225 → 84 → 34 µs (default);
+  33.7/33.9/33.5 µs with `DOTNET_TieredCompilation=0`; 34.6/31.6/31.5 µs with `DOTNET_TC_CallCountingDelayMs=0`.
+  Optimized code is installed only after a quiet period without new tier-0 compilation, which an uninterrupted
+  sequential stream did not provide; the short gaps between k6 processes did. Forcing the server onto efficiency
+  cores (`taskpolicy -c background`) slowed it further but showed the same in-process improvement, so P/E-core
+  placement is not the cause. Load tests are unaffected (15 s continuous warm-up per process; 1-VU `kem` ≈ backend).
 
 ## Status
 
@@ -82,7 +91,8 @@ by ≥ 5 %. Statistical significance is reported separately; both must be stated
 | Pipeline smoke test (tiny settings) | done; smoke data is excluded from git and not used |
 | FIPS 203 §7.3 checks + `dkcheck` benchmark op; 163 tests on all runtimes | done |
 | Angular Benchmark tab (browser replication), `serve` command, browser analysis | done |
-| Full automated run (backend, k6 E2E, load) | pending (≈ 7 h overnight) |
+| Full automated run `study-2026-12` (backend, k6 E2E, load), 2026-12-02/03 | done; backend + load valid |
+| k6 sequential E2E rerun with pre-warm (decision 14); first E2E data kept as superseded | pending (≈ 10 min, idle Mac) |
 | Browser replication runs (manual, Chrome) | pending |
 | Literature review (31 verified references, gap analysis): `docs/literature-review.md`, `paper/references.bib` | done |
 | Extended paper (LaTeX) | pending (results sections after data) |
@@ -98,3 +108,13 @@ by ≥ 5 %. Statistical significance is reported separately; both must be stated
     run manually in Chrome. The browser tab reads `Server-Timing` (exposed via CORS) for the same decomposition.
 13. **Full load-test design**: 5 runs × 3 runtimes × 3 parameter sets × 5 concurrency levels, 15 s warm-up, 60 s
     measured, 20 s cool-down (≈ 7 h, overnight, machine otherwise idle, sleep prevented with `caffeinate`).
+
+## Decisions after the first full run (2026-12-04)
+
+14. **Sequential E2E pre-warm.** Each server process now receives 3 rounds of unrecorded 1,000-request bursts per level
+    (separate k6 processes, so the runtime sees pauses), a 5 s idle period, and then the measured blocks, each still with
+    its own 1,000 warm-up requests. Runtime settings stay at their defaults (not `TieredCompilation=0`) so the E2E server
+    is configured like the load tests and a normal deployment. Pilot (2 runtimes × 3 runs): all 18 blocks flat across
+    the block and equal to the backend values (≈ 21/32/46 µs). The level order per run is now a balanced rotation; the
+    earlier awk-seeded shuffle gave the same order in 4 of 5 runs. The browser tab got the same pre-warm (field
+    "Pre-warm rounds", default 3). The first E2E data set is kept unmodified under `superseded/e2e-v1/` and not analysed.
