@@ -229,7 +229,8 @@ def sort_key(*fields):
 
 
 def tex_escape(s):
-    return str(s).replace("_", r"\_").replace("%", r"\%")
+    # Escape _ and % unless already escaped (headers may contain "\\%").
+    return re.sub(r"(?<!\\)([_%])", r"\\\1", str(s))
 
 
 def latex_table(path, caption, label, columns, rows):
@@ -361,7 +362,7 @@ def analyze_backend(raw_dir, out):
                     continue
                 t, df, p = welch(ra["_run_means"], rb["_run_means"])
                 _, pmw = mann_whitney(ra["_run_medians"], rb["_run_medians"])
-                rel = ra["median_ms"] / rb["median_ms"] - 1
+                rel = rb["median_ms"] / ra["median_ms"] - 1  # change relative to the baseline (pre-registered definition)
                 comps.append({
                     "level": level, "operation": op, "baseline": a, "candidate": b,
                     "baseline_median_ms": ra["median_ms"], "candidate_median_ms": rb["median_ms"],
@@ -678,6 +679,165 @@ def analyze_load(raw_dir, out):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# Compact tables for the two-column paper (generated from the same results; no manual transcription)
+# ----------------------------------------------------------------------------------------------------------------------
+RT_SHORT = {"net9.0": ".NET 9", "net10.0": ".NET 10", "net11.0": ".NET 11"}
+LV_SHORT = {"ML-KEM-512": "512", "ML-KEM-768": "768", "ML-KEM-1024": "1024"}
+
+
+def write_tex(path, lines):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n")
+
+
+def num(v, f):
+    return "--" if v is None or (isinstance(v, float) and math.isnan(v)) else format(v, f)
+
+
+def paper_tables(backend, load, out):
+    t = out / "tables"
+    if backend:
+        by = backend["_by"]
+        # 1. Backend medians and P99 per runtime (microseconds).
+        lines = [r"\begin{table*}[!t]", r"\centering",
+                 r"\caption{Backend execution time on Apple M4 (\textmu s): mean of the five per-run medians and pooled P99 "
+                 r"(5 runs $\times$ 10{,}000 iterations per cell). \emph{encrypt}/\emph{decrypt} are the full service calls; "
+                 r"\emph{dkcheck} is the FIPS~203 \S7.3 input check included in \emph{decaps} and \emph{decrypt}.}",
+                 r"\label{tab:paper-backend}", r"\footnotesize", r"\setlength{\tabcolsep}{4pt}",
+                 r"\begin{tabular}{llrrrrrrr}", r"\hline",
+                 r" & & \multicolumn{3}{c}{Median} & \multicolumn{3}{c}{P99} & \\",
+                 r"Operation & Set & .NET 9 & .NET 10 & .NET 11 & .NET 9 & .NET 10 & .NET 11 & B/op (.NET 11) \\", r"\hline"]
+        for op in OP_ORDER:
+            for lv in LEVEL_ORDER:
+                rs = [by.get((rt, lv, op)) for rt in RUNTIME_ORDER]
+                if not any(rs):
+                    continue
+                cells = [op if lv == LEVEL_ORDER[0] else "", LV_SHORT[lv]]
+                cells += [num(r["median_ms"] * 1000 if r else None, ".1f") for r in rs]
+                cells += [num(r["pooled_p99_ms"] * 1000 if r else None, ".1f") for r in rs]
+                cells.append(num(rs[2]["allocated_bytes_per_op"] if rs[2] else None, ".0f"))
+                lines.append(" & ".join(cells) + r" \\")
+            lines.append(r"\hline" if op == OP_ORDER[-1] else r"\hline" if False else r"[2pt]")
+        lines[-1] = r"\hline"
+        lines = [l if l != "[2pt]" else r"\noalign{\smallskip}" for l in lines]
+        lines += [r"\end{tabular}", r"\end{table*}"]
+        write_tex(t / "paper_backend.tex", lines)
+
+        # 2. Runtime comparisons: relative change of the median, Holm-adjusted Welch p.
+        comps = {(c["level"], c["operation"], c["baseline"], c["candidate"]): c for c in backend["comparisons"]}
+        pairs = [("net9.0", "net10.0"), ("net10.0", "net11.0"), ("net9.0", "net11.0")]
+        lines = [r"\begin{table}[!t]", r"\centering",
+                 r"\caption{Runtime comparison of backend medians: relative change (\%) and Holm-adjusted Welch $p$ over "
+                 rf"the five run means ({len(backend['comparisons'])} comparisons in the Holm family). Bold: $|\Delta| \ge 5\%$ and $p_{{\mathrm{{Holm}}}} < 0.05$.}}",
+                 r"\label{tab:paper-runtime}", r"\footnotesize", r"\setlength{\tabcolsep}{2.5pt}",
+                 r"\begin{tabular}{llrrrrrr}", r"\hline",
+                 r" & & \multicolumn{2}{c}{9 $\rightarrow$ 10} & \multicolumn{2}{c}{10 $\rightarrow$ 11} & \multicolumn{2}{c}{9 $\rightarrow$ 11} \\",
+                 r"Op. & Set & $\Delta$\% & $p$ & $\Delta$\% & $p$ & $\Delta$\% & $p$ \\", r"\hline"]
+        for op in [o for o in OP_ORDER if o != "dkcheck"]:
+            for lv in LEVEL_ORDER:
+                cells = [op if lv == LEVEL_ORDER[0] else "", LV_SHORT[lv]]
+                for a, b in pairs:
+                    c = comps.get((lv, op, a, b))
+                    if not c:
+                        cells += ["--", "--"]
+                        continue
+                    d = f"{c['relative_change_pct']:+.1f}"
+                    pv = c["welch_p_holm"]
+                    ps = "--" if math.isnan(pv) else ("$<$0.001" if pv < 0.001 else f"{pv:.3f}" if pv < 0.995 else "1")
+                    if c["practically_relevant"] and c["statistically_significant"]:
+                        d, ps = rf"\textbf{{{d}}}", rf"\textbf{{{ps}}}"
+                    cells += [d, ps]
+                lines.append(" & ".join(cells) + r" \\")
+        lines += [r"\hline", r"\end{tabular}", r"\end{table}"]
+        write_tex(t / "paper_runtime.tex", lines)
+
+        # 3. Garbage collection in the backend loop (encapsulation and full decrypt).
+        lines = [r"\begin{table}[!t]", r"\centering",
+                 r"\caption{Garbage collection during the backend loop (server GC, default settings): gen0 collections and "
+                 r"total GC pause per 10{,}000 operations, and pooled P99, mean over five runs.}",
+                 r"\label{tab:paper-gc}", r"\footnotesize", r"\setlength{\tabcolsep}{3pt}",
+                 r"\begin{tabular}{llrrrr}", r"\hline",
+                 r"Op. / set & Runtime & gen0 & Pause (ms) & P99 (\textmu s) & Median (\textmu s) \\", r"\hline"]
+        for op in ("encaps", "decrypt"):
+            for lv in LEVEL_ORDER:
+                for rt in RUNTIME_ORDER:
+                    r = by.get((rt, lv, op))
+                    if not r:
+                        continue
+                    lines.append(" & ".join([f"{op} {LV_SHORT[lv]}" if rt == RUNTIME_ORDER[0] else "", RT_SHORT[rt],
+                                             num(r["gen0_per_10k_ops"], ".1f"), num(r["gc_pause_ms_per_10k_ops"], ".2f"),
+                                             num(r["pooled_p99_ms"] * 1000, ".1f"), num(r["median_ms"] * 1000, ".1f")]) + r" \\")
+            lines.append(r"\hline")
+        lines += [r"\end{tabular}", r"\end{table}"]
+        write_tex(t / "paper_gc.tex", lines)
+
+    if load:
+        rows = load["rows"]
+        lr = {(r["runtime"], r["level"], r["vus"]): r for r in rows}
+        vus = sorted({r["vus"] for r in rows})
+        # 4. Throughput and P95 per concurrency level.
+        lines = [r"\begin{table*}[!t]", r"\centering",
+                 r"\caption{Concurrent workload (closed model, 60~s measured after 15~s warm-up, five runs): throughput "
+                 r"(requests/s) and P95 latency (ms), mean over runs. Error rate was 0 in every run.}",
+                 r"\label{tab:paper-load}", r"\footnotesize", r"\setlength{\tabcolsep}{3.5pt}",
+                 r"\begin{tabular}{lr" + "rrr" * 3 + "}", r"\hline",
+                 r" & & " + " & ".join(rf"\multicolumn{{3}}{{c}}{{ML-KEM-{LV_SHORT[l]}}}" for l in LEVEL_ORDER) + r" \\",
+                 r"Metric & VUs & " + " & ".join(" & ".join(RT_SHORT[rt] for rt in RUNTIME_ORDER) for _ in LEVEL_ORDER) + r" \\", r"\hline"]
+        for metric, key, f in (("Req/s", "throughput_rps", ".0f"), ("P95 (ms)", "p95_ms", ".2f")):
+            for v in vus:
+                cells = [metric if v == vus[0] else "", str(v)]
+                for lv in LEVEL_ORDER:
+                    for rt in RUNTIME_ORDER:
+                        r = lr.get((rt, lv, v))
+                        cells.append(num(r.get(key) if r else None, f))
+                lines.append(" & ".join(cells) + r" \\")
+            lines.append(r"\hline")
+        lines += [r"\end{tabular}", r"\end{table*}"]
+        write_tex(t / "paper_load.tex", lines)
+
+        # 5. Encapsulation share of client-observed latency and server CPU per concurrency level.
+        lines = [r"\begin{table*}[!t]", r"\centering",
+                 r"\caption{Encapsulation share of the mean client-observed latency (\%, Server-Timing \emph{kem} over k6 "
+                 r"request duration) and mean server process CPU (\% of all 10 cores) under concurrency, mean over five runs.}",
+                 r"\label{tab:paper-share}", r"\footnotesize", r"\setlength{\tabcolsep}{3.5pt}",
+                 r"\begin{tabular}{lr" + "rrr" * 3 + "}", r"\hline",
+                 r" & & " + " & ".join(rf"\multicolumn{{3}}{{c}}{{ML-KEM-{LV_SHORT[l]}}}" for l in LEVEL_ORDER) + r" \\",
+                 r"Metric & VUs & " + " & ".join(" & ".join(RT_SHORT[rt] for rt in RUNTIME_ORDER) for _ in LEVEL_ORDER) + r" \\", r"\hline"]
+        for metric, key, f in (("KEM share (\\%)", "kem_share_of_mean_pct", ".1f"), ("KEM (\\textmu s)", "kem_ms", None),
+                               ("CPU (\\%)", "cpu_pct_all_cores_mean", ".0f")):
+            for v in vus:
+                cells = [metric if v == vus[0] else "", str(v)]
+                for lv in LEVEL_ORDER:
+                    for rt in RUNTIME_ORDER:
+                        r = lr.get((rt, lv, v))
+                        val = r.get(key) if r else None
+                        cells.append(num(val * 1000, ".0f") if f is None and val is not None else num(val, f or ".0f"))
+                lines.append(" & ".join(cells) + r" \\")
+            lines.append(r"\hline")
+        lines += [r"\end{tabular}", r"\end{table*}"]
+        write_tex(t / "paper_share.tex", lines)
+
+        # 6. Saturation summary.
+        lines = [r"\begin{table}[!t]", r"\centering",
+                 r"\caption{Peak throughput (requests/s) and the concurrency at which it occurred; GC pause share of wall time "
+                 r"at 50 VUs.}", r"\label{tab:paper-peak}", r"\footnotesize", r"\setlength{\tabcolsep}{3pt}",
+                 r"\begin{tabular}{llrrrr}", r"\hline",
+                 r"Set & Runtime & Peak req/s & at VUs & P95 (ms) & GC pause (\%) \\", r"\hline"]
+        for lv in LEVEL_ORDER:
+            for rt in RUNTIME_ORDER:
+                sat = next((x for x in load["saturation"] if x["runtime"] == rt and x["level"] == lv), None)
+                r50 = lr.get((rt, lv, 50))
+                if not sat:
+                    continue
+                lines.append(" & ".join([LV_SHORT[lv] if rt == RUNTIME_ORDER[0] else "", RT_SHORT[rt],
+                                         num(sat["peak_throughput_rps"], ".0f"), str(sat["peak_at_vus"]),
+                                         num(sat["p95_at_peak_ms"], ".2f"), num(r50.get("gc_pause_pct") if r50 else None, ".1f")]) + r" \\")
+            lines.append(r"\hline")
+        lines += [r"\end{tabular}", r"\end{table}"]
+        write_tex(t / "paper_peak.tex", lines)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # Historical comparison with the original (published) Intel x86-64 results
 # ----------------------------------------------------------------------------------------------------------------------
 def historical(backend, e2e, browser, out, baseline_csv):
@@ -740,6 +900,7 @@ def main():
     browser = analyze_browser(raw, out)
     load = analyze_load(raw, out)
     hist = historical(backend, e2e, browser, out, Path(__file__).with_name("original_baseline.csv"))
+    paper_tables(backend, load, out)
 
     env = json.loads((raw / "env.json").read_text()) if (raw / "env.json").exists() else {}
     result = {"session": raw.name, "practicalThreshold": PRACTICAL_THRESHOLD, "environment": env,
