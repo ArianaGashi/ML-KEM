@@ -43,7 +43,9 @@ that of .NET~10. Under a closed-model load of 1--500 clients (73 million request
 50 clients (up to 42.1k/37.8k/29.4k requests/s for ML-KEM-512/768/1024) and .NET~11 reaches 6--9\% lower peaks. Using
 per-request W3C Server-Timing, encapsulation accounts for 23--42\% of mean latency for a single headless client but
 only 0.7--1.0\% at 500 clients, where queueing dominates; the earlier ``below 3\%'' result therefore depends on the client
-and the load. \pending{sequential end-to-end and browser results}. We also report that Bouncy Castle 2.6.2 omits the
+and the load. Sequentially, the headless client observed mean end-to-end latencies of 0.087--0.134~ms, an order of
+magnitude below the earlier browser-based figures, with the client, loopback and TLS path as the largest component.
+\pending{browser replication}. We also report that Bouncy Castle 2.6.2 omits the
 FIPS~203 decapsulation-key hash check, and that tiered JIT compilation can keep a continuous sequential request stream on
 unoptimized code, which affects how such services should be benchmarked.
 \end{abstract}
@@ -207,7 +209,9 @@ client-side duration and its Server-Timing values are stored. During analysis of
 tiered compilation had not installed optimized code for part of the measurement (Section~\ref{sec:jit}); the server now
 receives three rounds of unrecorded 1{,}000-request bursts per parameter set in separate client processes and a 5~s idle
 period before measurement, and the parameter-set order is rotated across runs. The browser replication uses the same
-procedure in Chrome. \pending{rerun of the sequential k6 benchmark and browser replication}.
+procedure in Chrome. All 45 sequential blocks of the repeated campaign were stable from their first to their last
+request: the median encapsulation time of the five fifths of a block differed by a median of 0.5\% (at most 10.8\%),
+compared with 6--7$\times$ before the change. \pending{browser replication runs}.
 
 \subsection{Concurrent workload}
 Closed-model load with 1, 10, 50, 100 and 500 virtual users (VUs), each sending \texttt{POST encrypt} requests without
@@ -270,8 +274,25 @@ interpret per-parameter-set ratios or attribute differences to the instruction s
 architecture~\cite{rios2026}. The repository includes instructions to repeat the full campaign on Windows x86-64.
 
 \subsection{Sequential end-to-end latency}
-\pending{k6 sequential results (Table~e2e) and browser replication; comparison with the original Table~4 values
-(2.39/2.84/2.92~ms) as a platform-level observation.}
+\input{\resdir/tables/e2e.tex}
+\input{\resdir/tables/e2e_decomposition.tex}
+
+With one headless client and a keep-alive HTTP/2 connection, mean end-to-end latency was 0.087--0.134~ms (medians
+0.082--0.127~ms) with no errors (Table~\ref{tab:e2e}). The largest component was the path outside the measured server
+pipeline, i.e.\ client, loopback, TLS and HTTP/2 processing (54--73\us), followed by encapsulation (22--54\us), the
+framework (6--9\us) and the rest of the service call (3--5\us) (Table~\ref{tab:e2e-decomp}).
+
+Runtime differences were small. From .NET~9 to .NET~10 the median fell by 7.7\% (ML-KEM-512, not significant after Holm
+correction), 4.3\% (ML-KEM-768) and 10.3\% (ML-KEM-1024, significant); the decomposition places most of this
+difference outside the encapsulation, in the client-to-server path (e.g.\ 72 vs.\ 61\us{} for ML-KEM-1024). From
+.NET~10 to .NET~11 medians rose by 2.9--4.9\% (below the 5\% threshold), while means rose by 5.0--8.3\% and P99 was
+0.47--0.52~ms against 0.15--0.24~ms, the same tail pattern as in the backend. The mean encapsulation time measured inside
+the server was 13--16\% higher on .NET~11 than on .NET~10 in this setting, although backend medians showed no such
+difference; this is consistent with more frequent collections interrupting requests but was not isolated.
+
+The original study reported 2.39--2.92~ms for the Angular client in Chrome on Windows~\cite{kurtaliqi2026}. The headless
+client is 22--28$\times$ faster on our platform, which shows that the client stack, not the server, determines most of
+the sequential end-to-end latency. \pending{browser replication on the M4 for a like-for-like client comparison}.
 
 \subsection{RQ3: Concurrent workloads}\label{sec:rq3}
 \input{\resdir/tables/paper_load.tex}
@@ -310,7 +331,8 @@ encapsulation time grows under load (21--51\us{} at one client, 91--188\us{} at 
 competes for cores and caches, but queueing grows much faster (mean latency 11.6--20.8~ms at 500 clients). Encapsulation
 is therefore a minor contributor only when other delays dominate: a slow client, as in the original browser-based
 measurement where mean latency was about 2.4--2.9~ms~\cite{kurtaliqi2026}, or queueing under heavy load. For a fast client
-at low load it is a substantial part of the request. \pending{browser client share from the replication}.
+at low load it is a substantial part of the request; the sequential campaign confirms this with shares of 23.5--41.5\%
+(Table~\ref{tab:e2e}). \pending{browser client share from the replication}.
 
 \begin{figure*}[!t]
 \centering

@@ -523,14 +523,18 @@ def aggregate_e2e(per_run, out, name, client):
             if not ra or not rb:
                 continue
             t, df, p = welch(ra["_means"], rb["_means"])
-            comps.append({"level": level, "baseline": a, "candidate": b, "baseline_mean_ms": ra["mean_ms"],
-                          "candidate_mean_ms": rb["mean_ms"], "speedup_mean": ra["mean_ms"] / rb["mean_ms"],
-                          "relative_change_pct": (rb["mean_ms"] / ra["mean_ms"] - 1) * 100, "welch_p": p,
+            rel = rb["median_ms"] / ra["median_ms"] - 1  # pre-registered: change of the median relative to the baseline
+            comps.append({"level": level, "baseline": a, "candidate": b,
+                          "baseline_median_ms": ra["median_ms"], "candidate_median_ms": rb["median_ms"],
+                          "baseline_mean_ms": ra["mean_ms"], "candidate_mean_ms": rb["mean_ms"],
+                          "relative_change_pct": rel * 100,
+                          "relative_change_mean_pct": (rb["mean_ms"] / ra["mean_ms"] - 1) * 100, "welch_p": p,
                           "hedges_g": hedges_g(ra["_means"], rb["_means"]),
                           "cliffs_delta_pooled": cliffs_delta(ra["_pooled"], rb["_pooled"]),
-                          "practically_relevant": abs(rb["mean_ms"] / ra["mean_ms"] - 1) >= PRACTICAL_THRESHOLD})
+                          "practically_relevant": abs(rel) >= PRACTICAL_THRESHOLD})
     for c, adj in zip(comps, holm([c["welch_p"] for c in comps])):
         c["welch_p_holm"] = adj
+        c["statistically_significant"] = (not math.isnan(adj)) and adj < 0.05
     write_csv(out / f"{name}_runtime_comparisons.csv", comps)
 
     latex_table(out / "tables" / f"{name}.tex",
