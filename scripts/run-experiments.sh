@@ -71,7 +71,10 @@ cooldown() { log "cool-down ${COOLDOWN}s"; sleep "$COOLDOWN"; }
 
 capture_env() {
   mkdir -p "$OUT"
-  python3 -I - "$OUT/env.json" "$ROOT" "$K6" "$(dotnet_for net9.0)" "$(dotnet_for net10.0)" <<'PY'
+  # Later commands in an existing session (reruns, browser serving) must not overwrite the first env.json.
+  local env_file="$OUT/env.json"
+  [[ -e "$env_file" ]] && env_file="$OUT/env-${1:-capture}-$(date +%Y%m%d-%H%M%S).json"
+  python3 -I - "$env_file" "$ROOT" "$K6" "$(dotnet_for net9.0)" "$(dotnet_for net10.0)" <<'PY'
 import json, platform, subprocess, sys, datetime
 def sh(*cmd):
     try: return subprocess.run(cmd, capture_output=True, text=True, timeout=30).stdout.strip()
@@ -101,7 +104,7 @@ env = {
 }
 json.dump(env, open(out, "w"), indent=1)
 PY
-  log "environment -> $OUT/env.json"
+  log "environment -> $env_file"
 }
 
 publish() {
@@ -239,11 +242,11 @@ mkdir -p "$OUT"
 case "${1:-}" in
   env) capture_env ;;
   publish) publish ;;
-  backend) capture_env; run_backend ;;
-  e2e) capture_env; run_e2e ;;
-  load) capture_env; run_load ;;
+  backend) capture_env backend; run_backend ;;
+  e2e) capture_env e2e; run_e2e ;;
+  load) capture_env load; run_load ;;
   all) capture_env; publish; run_backend; run_e2e; run_load ;;
-  serve) capture_env; serve_browser "${2:-}" "${3:-1}" ;;
+  serve) capture_env serve; serve_browser "${2:-}" "${3:-1}" ;;
   *) sed -n '2,25p' "$0"; exit 1 ;;
 esac
 log "done: $OUT"
