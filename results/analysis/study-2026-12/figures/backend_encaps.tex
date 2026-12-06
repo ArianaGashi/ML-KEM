@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{axis}[ybar, bar width=5pt, width=\columnwidth, height=5.2cm, title={Backend encaps (median, 95\% CI)}, ylabel={Time ($\mu$s)}, symbolic x coords={ML-KEM-512,ML-KEM-768,ML-KEM-1024}, xtick=data, ymin=0, x tick label style={rotate=30, anchor=east, font=\scriptsize}, tick label style={font=\scriptsize}, legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=-1}, enlarge x limits=0.08, grid=major, grid style={gray!25}, label style={font=\small}, title style={font=\small, yshift=12pt}]
+\addplot+[error bars/.cd, y dir=both, y explicit] coordinates {(ML-KEM-512,18.3336) +- (0,0.561139) (ML-KEM-768,29.1459) +- (0,1.14623) (ML-KEM-1024,42.8709) +- (0,1.61836)};
+\addlegendentry{net9.0}
+\addplot+[error bars/.cd, y dir=both, y explicit] coordinates {(ML-KEM-512,18.5582) +- (0,0.676471) (ML-KEM-768,29.2) +- (0,1.03346) (ML-KEM-1024,42.4334) +- (0,1.50962)};
+\addlegendentry{net10.0}
+\addplot+[error bars/.cd, y dir=both, y explicit] coordinates {(ML-KEM-512,17.6416) +- (0,0.710924) (ML-KEM-768,27.7916) +- (0,1.49611) (ML-KEM-1024,42.6416) +- (0,0.403228)};
+\addlegendentry{net11.0}
+\end{axis}
+\end{tikzpicture}

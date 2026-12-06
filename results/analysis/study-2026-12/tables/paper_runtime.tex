@@ -1,0 +1,29 @@
+\begin{table}[!t]
+\centering
+\caption{Runtime comparison of backend medians: relative change (\%) and Holm-adjusted Welch $p$ over the five run means (54 comparisons in the Holm family). Bold: $|\Delta| \ge 5\%$ and $p_{\mathrm{Holm}} < 0.05$.}
+\label{tab:paper-runtime}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llrrrrrr}
+\hline
+ & & \multicolumn{2}{c}{9 $\rightarrow$ 10} & \multicolumn{2}{c}{10 $\rightarrow$ 11} & \multicolumn{2}{c}{9 $\rightarrow$ 11} \\
+Op. & Set & $\Delta$\% & $p$ & $\Delta$\% & $p$ & $\Delta$\% & $p$ \\
+\hline
+keygen & 512 & -1.9 & 1 & -0.2 & 1 & -2.1 & 1 \\
+ & 768 & -1.5 & 1 & -1.3 & 1 & -2.8 & 1 \\
+ & 1024 & -1.2 & 0.225 & -0.1 & 1 & -1.3 & 1 \\
+encaps & 512 & +1.2 & 1 & -4.9 & 1 & -3.8 & 1 \\
+ & 768 & +0.2 & 1 & -4.8 & 1 & -4.6 & 1 \\
+ & 1024 & -1.0 & 1 & +0.5 & 1 & -0.5 & 1 \\
+decaps & 512 & -0.9 & 1 & -3.9 & 1 & -4.7 & 1 \\
+ & 768 & -3.3 & 1 & -1.2 & 1 & -4.4 & 1 \\
+ & 1024 & -0.9 & 1 & -4.4 & 1 & -5.3 & 1 \\
+encrypt & 512 & -1.3 & 1 & \textbf{-7.5} & \textbf{0.015} & -8.7 & 1 \\
+ & 768 & -3.4 & 0.906 & -5.8 & 0.225 & \textbf{-9.0} & \textbf{0.020} \\
+ & 1024 & -2.4 & 1 & -3.9 & 1 & -6.2 & 1 \\
+decrypt & 512 & -2.2 & 1 & -3.4 & 1 & -5.5 & 1 \\
+ & 768 & +0.1 & 1 & \textbf{-8.1} & \textbf{0.007} & \textbf{-7.9} & \textbf{0.003} \\
+ & 1024 & -0.7 & 1 & \textbf{-7.2} & \textbf{0.001} & -7.8 & 1 \\
+\hline
+\end{tabular}
+\end{table}

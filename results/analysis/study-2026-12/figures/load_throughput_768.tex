@@ -1,0 +1,31 @@
+\begin{tikzpicture}
+\begin{axis}[title={Throughput, ML-KEM-768}, xlabel={Concurrent clients (VUs)}, ylabel={Requests/s}, width=\columnwidth, height=5.2cm, grid=major, grid style={gray!25}, legend pos=north west, legend style={font=\scriptsize}, tick label style={font=\scriptsize}, label style={font=\small}, title style={font=\small}, xmode=log, xtick={1,10,50,100,500}, xticklabels={1,10,50,100,500}]
+\addplot+[mark size=1.5pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=y, y error=e] {
+x y e
+1 6653.87 11.7298
+10 33657.1 757.682
+50 37308.4 826.077
+100 35037.3 629.984
+500 29480.7 401.357
+};
+\addlegendentry{net9.0}
+\addplot+[mark size=1.5pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=y, y error=e] {
+x y e
+1 6935.98 58.5123
+10 34097.6 578.319
+50 37797.1 815.876
+100 35899 1374.83
+500 30150.1 700.35
+};
+\addlegendentry{net10.0}
+\addplot+[mark size=1.5pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=y, y error=e] {
+x y e
+1 6669.35 97.3354
+10 30863.1 620.371
+50 34376.9 495.43
+100 32752.2 1271.75
+500 28184 987.088
+};
+\addlegendentry{net11.0}
+\end{axis}
+\end{tikzpicture}

@@ -95,7 +95,7 @@ by ≥ 5 %. Statistical significance is reported separately; both must be stated
 | k6 sequential E2E rerun with pre-warm (decision 14), 2026-12-04 16:40–16:49; first E2E data in `superseded/e2e-v1/` | done; 45/45 blocks stable (fifth-to-fifth spread median 0.5 %, max 10.8 %) |
 | Browser replication runs (manual, Chrome 158), 2026-12-06 19:06–19:55, one server per session | done; 15/15 sessions, 225,000 requests, 0 errors |
 | Literature review (31 verified references, gap analysis): `docs/literature-review.md`, `paper/references.bib` | done |
-| Extended paper `paper/main.tex` (IEEEtran): RQ1, RQ3, RQ4, methodology, related work, threats drafted from data; E2E/browser sections marked PENDING | draft; not yet compiled (no TeX installed) |
+| Extended paper `paper/main.tex` (IEEEtran), authors Ariana Gashi and Blerim Rexha | complete draft, compiles with Tectonic 0.17.0 (`artifacts/tools/tectonic`), 10 pages |
 
 ## Resolved decisions (2026-12-01, with the author)
 
@@ -141,3 +141,8 @@ by ≥ 5 %. Statistical significance is reported separately; both must be stated
     so the rule measured a real effect, not disturbance. The rule was withdrawn, session 2 restored unchanged, and all
     15 sessions are analysed. Finding: at browser pace .NET 10/11 are +56–109 % (mean) slower than .NET 9; mechanism not
     isolated (stated as hypothesis in the paper).
+19. **Load-test request count and warm-up failures (2026-12-06).** The paper first said "73.1 million requests"; that was
+    the sum of per-configuration means over runs. The measured requests total 365,348,274, all without failure. In 44 of
+    the 45 runs at 500 VUs, k6 logged connection resets while opening 500 connections at the start of the warm-up
+    (1,539,266 failed attempts, all within the first 15 s; none in a measured phase). The 33 k6 logs larger than 1 MB
+    (these warnings) were compressed losslessly to `k6.log.gz` before committing; no other raw file was changed.

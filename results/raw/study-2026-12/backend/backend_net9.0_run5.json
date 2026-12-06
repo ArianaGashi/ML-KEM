@@ -1,0 +1,412 @@
+{
+  "schema": "mlkem-backend-benchmark/1",
+  "run": 5,
+  "warmupIterationsPerBlock": 1000,
+  "settleMs": 1000,
+  "measuredIterations": 10000,
+  "blockOrder": [
+    "ML-KEM-768:keygen",
+    "ML-KEM-512:dkcheck",
+    "ML-KEM-512:keygen",
+    "ML-KEM-1024:keygen",
+    "ML-KEM-768:decrypt",
+    "ML-KEM-1024:dkcheck",
+    "ML-KEM-768:encaps",
+    "ML-KEM-512:encaps",
+    "ML-KEM-1024:encaps",
+    "ML-KEM-512:decrypt",
+    "ML-KEM-512:decaps",
+    "ML-KEM-768:decaps",
+    "ML-KEM-512:encrypt",
+    "ML-KEM-768:dkcheck",
+    "ML-KEM-1024:encrypt",
+    "ML-KEM-1024:decaps",
+    "ML-KEM-768:encrypt",
+    "ML-KEM-1024:decrypt"
+  ],
+  "rawFile": "backend_net9.0_run5.csv.gz",
+  "environment": {
+    "framework": ".NET 9.0.23",
+    "runtimeVersion": "9.0.23",
+    "os": "Darwin 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:02:57 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T8132",
+    "osArchitecture": "Arm64",
+    "processArchitecture": "Arm64",
+    "runtimeIdentifier": "osx-arm64",
+    "processorCount": 10,
+    "serverGc": true,
+    "gcLatencyMode": "Interactive",
+    "concurrentGc": null,
+    "tieredCompilation": "default",
+    "tieredPgo": "default",
+    "stopwatchFrequency": 1000000000,
+    "stopwatchHighResolution": true,
+    "bouncyCastleVersion": "2.6.2\u002Bb4f2f6ad76",
+    "dotnetEnvironment": {
+      "DOTNET_ROOT": "/usr/local/share/dotnet"
+    },
+    "utcStart": "2026-12-02T18:59:03.9575700Z"
+  },
+  "results": [
+    {
+      "level": "ML-KEM-768",
+      "operation": "keygen",
+      "n": 10000,
+      "meanMs": 0.0303551701,
+      "medianMs": 0.02725,
+      "sdMs": 0.015385293046971176,
+      "minMs": 0.024792,
+      "maxMs": 0.961458,
+      "p95Ms": 0.04796104999999997,
+      "p99Ms": 0.08691809000000005,
+      "throughputOpsPerSec": 32932.73949017485,
+      "allocatedBytesPerOp": 26773.7984,
+      "gc": {
+        "gen0": 2,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 0.756
+      }
+    },
+    {
+      "level": "ML-KEM-512",
+      "operation": "dkcheck",
+      "n": 10000,
+      "meanMs": 0.001010708,
+      "medianMs": 0.001,
+      "sdMs": 8.906513007760021E-05,
+      "minMs": 0.000916,
+      "maxMs": 0.005625,
+      "p95Ms": 0.001125,
+      "p99Ms": 0.00125,
+      "throughputOpsPerSec": 980517.1247315834,
+      "allocatedBytesPerOp": 544,
+      "gc": {
+        "gen0": 0,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 0
+      }
+    },
+    {
+      "level": "ML-KEM-512",
+      "operation": "keygen",
+      "n": 10000,
+      "meanMs": 0.0167242333,
+      "medianMs": 0.0162295,
+      "sdMs": 0.007257058630992901,
+      "minMs": 0.01475,
+      "maxMs": 0.631,
+      "p95Ms": 0.017875,
+      "p99Ms": 0.04395941000000001,
+      "throughputOpsPerSec": 59760.25381375,
+      "allocatedBytesPerOp": 17821.8112,
+      "gc": {
+        "gen0": 1,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 0.343
+      }
+    },
+    {
+      "level": "ML-KEM-1024",
+      "operation": "keygen",
+      "n": 10000,
+      "meanMs": 0.042035398,
+      "medianMs": 0.041458,
+      "sdMs": 0.012987563456778555,
+      "minMs": 0.038375,
+      "maxMs": 0.814708,
+      "p95Ms": 0.044709,
+      "p99Ms": 0.045583,
+      "throughputOpsPerSec": 23784.516089749442,
+      "allocatedBytesPerOp": 38326.6112,
+      "gc": {
+        "gen0": 3,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 1.194
+      }
+    },
+    {
+      "level": "ML-KEM-768",
+      "operation": "decrypt",
+      "n": 10000,
+      "meanMs": 0.0432146719,
+      "medianMs": 0.042333,
+      "sdMs": 0.012726377174563442,
+      "minMs": 0.040084,
+      "maxMs": 0.814417,
+      "p95Ms": 0.045708,
+      "p99Ms": 0.046292,
+      "throughputOpsPerSec": 23135.691292142237,
+      "allocatedBytesPerOp": 40032,
+      "gc": {
+        "gen0": 3,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 1.171
+      }
+    },
+    {
+      "level": "ML-KEM-1024",
+      "operation": "dkcheck",
+      "n": 10000,
+      "meanMs": 0.0019211798,
+      "medianMs": 0.001916,
+      "sdMs": 0.000171774299919898,
+      "minMs": 0.00175,
+      "maxMs": 0.01275,
+      "p95Ms": 0.002125,
+      "p99Ms": 0.00225,
+      "throughputOpsPerSec": 518220.63761867257,
+      "allocatedBytesPerOp": 544,
+      "gc": {
+        "gen0": 0,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 0
+      }
+    },
+    {
+      "level": "ML-KEM-768",
+      "operation": "encaps",
+      "n": 10000,
+      "meanMs": 0.0290167193,
+      "medianMs": 0.029,
+      "sdMs": 0.00866290687555055,
+      "minMs": 0.026833,
+      "maxMs": 0.653375,
+      "p95Ms": 0.030625,
+      "p99Ms": 0.031167,
+      "throughputOpsPerSec": 34452.64225926647,
+      "allocatedBytesPerOp": 30280.804,
+      "gc": {
+        "gen0": 2,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 0.578
+      }
+    },
+    {
+      "level": "ML-KEM-512",
+      "operation": "encaps",
+      "n": 10000,
+      "meanMs": 0.018677367900000002,
+      "medianMs": 0.018084,
+      "sdMs": 0.009345864389432803,
+      "minMs": 0.01725,
+      "maxMs": 0.720375,
+      "p95Ms": 0.01975,
+      "p99Ms": 0.02004101,
+      "throughputOpsPerSec": 53515.71488967735,
+      "allocatedBytesPerOp": 20728.804,
+      "gc": {
+        "gen0": 2,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 0.63
+      }
+    },
+    {
+      "level": "ML-KEM-1024",
+      "operation": "encaps",
+      "n": 10000,
+      "meanMs": 0.0424829388,
+      "medianMs": 0.041792,
+      "sdMs": 0.012861202454028586,
+      "minMs": 0.039416,
+      "maxMs": 0.70625,
+      "p95Ms": 0.044792,
+      "p99Ms": 0.0455,
+      "throughputOpsPerSec": 23534.052126042734,
+      "allocatedBytesPerOp": 42441.34,
+      "gc": {
+        "gen0": 4,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 1.286
+      }
+    },
+    {
+      "level": "ML-KEM-512",
+      "operation": "decrypt",
+      "n": 10000,
+      "meanMs": 0.030574971099999997,
+      "medianMs": 0.03,
+      "sdMs": 0.013337699472847176,
+      "minMs": 0.027041,
+      "maxMs": 0.780083,
+      "p95Ms": 0.033583,
+      "p99Ms": 0.05146217000000009,
+      "throughputOpsPerSec": 32696.46077160378,
+      "allocatedBytesPerOp": 28936,
+      "gc": {
+        "gen0": 2,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 0.762
+      }
+    },
+    {
+      "level": "ML-KEM-512",
+      "operation": "decaps",
+      "n": 10000,
+      "meanMs": 0.0532707749,
+      "medianMs": 0.0273125,
+      "sdMs": 0.35860653786565505,
+      "minMs": 0.023708,
+      "maxMs": 28.767459,
+      "p95Ms": 0.09262919999999994,
+      "p99Ms": 0.3839834200000006,
+      "throughputOpsPerSec": 18767.254144278897,
+      "allocatedBytesPerOp": 25864,
+      "gc": {
+        "gen0": 2,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 0.85
+      }
+    },
+    {
+      "level": "ML-KEM-768",
+      "operation": "decaps",
+      "n": 10000,
+      "meanMs": 0.0575714712,
+      "medianMs": 0.043,
+      "sdMs": 0.11466352543430745,
+      "minMs": 0.036833,
+      "maxMs": 7.39625,
+      "p95Ms": 0.11242114999999994,
+      "p99Ms": 0.3191375800000012,
+      "throughputOpsPerSec": 17366.082755288797,
+      "allocatedBytesPerOp": 36256,
+      "gc": {
+        "gen0": 3,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 1.179
+      }
+    },
+    {
+      "level": "ML-KEM-512",
+      "operation": "encrypt",
+      "n": 10000,
+      "meanMs": 0.0236241152,
+      "medianMs": 0.022791,
+      "sdMs": 0.01039362726537286,
+      "minMs": 0.019708,
+      "maxMs": 0.815833,
+      "p95Ms": 0.028125,
+      "p99Ms": 0.028459,
+      "throughputOpsPerSec": 42312.335272789736,
+      "allocatedBytesPerOp": 24264.804,
+      "gc": {
+        "gen0": 2,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 0.917
+      }
+    },
+    {
+      "level": "ML-KEM-768",
+      "operation": "dkcheck",
+      "n": 10000,
+      "meanMs": 0.0017200941,
+      "medianMs": 0.001625,
+      "sdMs": 0.00025261030509822247,
+      "minMs": 0.001333,
+      "maxMs": 0.005333,
+      "p95Ms": 0.002042,
+      "p99Ms": 0.002167,
+      "throughputOpsPerSec": 578101.5146259683,
+      "allocatedBytesPerOp": 544,
+      "gc": {
+        "gen0": 0,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 0
+      }
+    },
+    {
+      "level": "ML-KEM-1024",
+      "operation": "encrypt",
+      "n": 10000,
+      "meanMs": 0.0492610521,
+      "medianMs": 0.048459,
+      "sdMs": 0.013800405121652698,
+      "minMs": 0.042375,
+      "maxMs": 0.766083,
+      "p95Ms": 0.057875,
+      "p99Ms": 0.059708,
+      "throughputOpsPerSec": 20296.099799981937,
+      "allocatedBytesPerOp": 48689.34,
+      "gc": {
+        "gen0": 4,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 1.464
+      }
+    },
+    {
+      "level": "ML-KEM-1024",
+      "operation": "decaps",
+      "n": 10000,
+      "meanMs": 0.0565153397,
+      "medianMs": 0.056959,
+      "sdMs": 0.013943507383543044,
+      "minMs": 0.051541,
+      "maxMs": 0.827167,
+      "p95Ms": 0.060666050000000006,
+      "p99Ms": 0.068208,
+      "throughputOpsPerSec": 17691.55933934764,
+      "allocatedBytesPerOp": 48552,
+      "gc": {
+        "gen0": 4,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 1.5
+      }
+    },
+    {
+      "level": "ML-KEM-768",
+      "operation": "encrypt",
+      "n": 10000,
+      "meanMs": 0.0329175602,
+      "medianMs": 0.0325625,
+      "sdMs": 0.01318576270987765,
+      "minMs": 0.030125,
+      "maxMs": 0.868083,
+      "p95Ms": 0.034708,
+      "p99Ms": 0.0405,
+      "throughputOpsPerSec": 30370.996912788167,
+      "allocatedBytesPerOp": 35441.072,
+      "gc": {
+        "gen0": 3,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 1.276
+      }
+    },
+    {
+      "level": "ML-KEM-1024",
+      "operation": "decrypt",
+      "n": 10000,
+      "meanMs": 0.0694254197,
+      "medianMs": 0.063042,
+      "sdMs": 0.18149478668405356,
+      "minMs": 0.056666,
+      "maxMs": 16.242375,
+      "p95Ms": 0.0695,
+      "p99Ms": 0.18841783,
+      "throughputOpsPerSec": 14401.792735159672,
+      "allocatedBytesPerOp": 53960,
+      "gc": {
+        "gen0": 5,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseMs": 1.872
+      }
+    }
+  ],
+  "checksum": 15014596
+}

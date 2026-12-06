@@ -1,0 +1,24 @@
+\begin{table}[!t]
+\centering
+\caption{Peak throughput (requests/s) and the concurrency at which it occurred; GC pause share of wall time at 50 VUs.}
+\label{tab:paper-peak}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrr}
+\hline
+Set & Runtime & Peak req/s & at VUs & P95 (ms) & GC pause (\%) \\
+\hline
+512 & .NET 9 & 42148 & 50 & 2.19 & 1.8 \\
+ & .NET 10 & 41487 & 50 & 2.27 & 2.0 \\
+ & .NET 11 & 38665 & 50 & 2.75 & 7.4 \\
+\hline
+768 & .NET 9 & 37308 & 50 & 2.36 & 2.2 \\
+ & .NET 10 & 37797 & 50 & 2.34 & 2.2 \\
+ & .NET 11 & 34377 & 50 & 2.96 & 7.9 \\
+\hline
+1024 & .NET 9 & 29188 & 50 & 2.89 & 2.2 \\
+ & .NET 10 & 29423 & 50 & 2.86 & 2.1 \\
+ & .NET 11 & 27347 & 50 & 3.44 & 8.0 \\
+\hline
+\end{tabular}
+\end{table}

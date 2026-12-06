@@ -88,3 +88,11 @@ Kestrel on Windows negotiates TLS 1.3 (on macOS: TLS 1.2), which must be noted w
 - Loopback networking only; no real network latency.
 - `PrivateMemorySize64` is unavailable on macOS (reported as 0); working set and GC heap are used instead.
 - Energy is not measured (`powermetrics` requires root).
+
+## Building the paper
+```bash
+# Tectonic 0.17.0 (aarch64-apple-darwin, sha256 a3f1cac7c5678f01661a92212f58480ae3b0634115d880dbc59e2953ded45667)
+# placed at artifacts/tools/tectonic; it downloads the TeX packages it needs on first use.
+python3 analysis/analyze.py results/raw/study-2026-12          # regenerates tables/figures used by the paper
+(cd paper && ../artifacts/tools/tectonic -X compile --outdir ../artifacts/paper main.tex)   # -> artifacts/paper/main.pdf
+```

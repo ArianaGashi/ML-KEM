@@ -1,0 +1,25 @@
+\begin{table*}[!t]
+\centering
+\caption{Concurrent workload (closed model, 60~s measured after 15~s warm-up, five runs): throughput (requests/s) and P95 latency (ms), mean over runs. Error rate was 0 in every run.}
+\label{tab:paper-load}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrrrrr}
+\hline
+ & & \multicolumn{3}{c}{ML-KEM-512} & \multicolumn{3}{c}{ML-KEM-768} & \multicolumn{3}{c}{ML-KEM-1024} \\
+Metric & VUs & .NET 9 & .NET 10 & .NET 11 & .NET 9 & .NET 10 & .NET 11 & .NET 9 & .NET 10 & .NET 11 \\
+\hline
+Req/s & 1 & 7322 & 7805 & 7653 & 6654 & 6936 & 6669 & 5310 & 5952 & 5732 \\
+ & 10 & 37211 & 37208 & 34490 & 33657 & 34098 & 30863 & 27402 & 27650 & 24974 \\
+ & 50 & 42148 & 41487 & 38665 & 37308 & 37797 & 34377 & 29188 & 29423 & 27347 \\
+ & 100 & 39644 & 39027 & 36915 & 35037 & 35899 & 32752 & 27138 & 27306 & 26186 \\
+ & 500 & 32758 & 32435 & 30287 & 29481 & 30150 & 28184 & 23334 & 23067 & 22900 \\
+\hline
+P95 (ms) & 1 & 0.11 & 0.10 & 0.09 & 0.12 & 0.11 & 0.11 & 0.18 & 0.13 & 0.13 \\
+ & 10 & 0.28 & 0.29 & 0.43 & 0.32 & 0.31 & 0.47 & 0.41 & 0.41 & 0.64 \\
+ & 50 & 2.19 & 2.27 & 2.75 & 2.36 & 2.34 & 2.96 & 2.89 & 2.86 & 3.44 \\
+ & 100 & 4.65 & 4.85 & 5.25 & 4.97 & 4.90 & 5.57 & 6.03 & 6.09 & 6.48 \\
+ & 500 & 22.90 & 22.89 & 25.04 & 26.97 & 26.01 & 27.92 & 33.57 & 33.91 & 33.85 \\
+\hline
+\end{tabular}
+\end{table*}

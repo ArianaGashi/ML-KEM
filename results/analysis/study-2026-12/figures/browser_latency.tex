@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{axis}[ybar, bar width=5pt, width=\columnwidth, height=5.2cm, title={Sequential E2E latency, browser (mean, 95\% CI)}, ylabel={Latency (ms)}, symbolic x coords={ML-KEM-512,ML-KEM-768,ML-KEM-1024}, xtick=data, ymin=0, x tick label style={rotate=30, anchor=east, font=\scriptsize}, tick label style={font=\scriptsize}, legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=-1}, enlarge x limits=0.08, grid=major, grid style={gray!25}, label style={font=\small}, title style={font=\small, yshift=12pt}]
+\addplot+[error bars/.cd, y dir=both, y explicit] coordinates {(ML-KEM-512,0.603968) +- (0,0.00910001) (ML-KEM-768,0.617668) +- (0,0.0106276) (ML-KEM-1024,0.646064) +- (0,0.00798031)};
+\addlegendentry{net9.0}
+\addplot+[error bars/.cd, y dir=both, y explicit] coordinates {(ML-KEM-512,0.942332) +- (0,0.0532564) (ML-KEM-768,1.03875) +- (0,0.102123) (ML-KEM-1024,1.34996) +- (0,0.652943)};
+\addlegendentry{net10.0}
+\addplot+[error bars/.cd, y dir=both, y explicit] coordinates {(ML-KEM-512,0.945788) +- (0,0.0656789) (ML-KEM-768,1.07429) +- (0,0.0571816) (ML-KEM-1024,1.28196) +- (0,0.0669644)};
+\addlegendentry{net11.0}
+\end{axis}
+\end{tikzpicture}

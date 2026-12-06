@@ -1,0 +1,37 @@
+\begin{table*}[!t]
+\centering
+\caption{Backend execution time on Apple M4 (\textmu s): mean of the five per-run medians and pooled P99 (5 runs $\times$ 10{,}000 iterations per cell). \emph{encrypt}/\emph{decrypt} are the full service calls; \emph{dkcheck} is the FIPS~203 \S7.3 input check included in \emph{decaps} and \emph{decrypt}.}
+\label{tab:paper-backend}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrrr}
+\hline
+ & & \multicolumn{3}{c}{Median} & \multicolumn{3}{c}{P99} & \\
+Operation & Set & .NET 9 & .NET 10 & .NET 11 & .NET 9 & .NET 10 & .NET 11 & B/op (.NET 11) \\
+\hline
+keygen & 512 & 16.1 & 15.8 & 15.8 & 19.7 & 19.0 & 19.6 & 17784 \\
+ & 768 & 27.2 & 26.8 & 26.4 & 48.1 & 48.3 & 110.5 & 26717 \\
+ & 1024 & 41.2 & 40.7 & 40.6 & 48.2 & 48.2 & 137.1 & 38275 \\
+\noalign{\smallskip}
+encaps & 512 & 18.3 & 18.6 & 17.6 & 21.2 & 20.8 & 23.4 & 20741 \\
+ & 768 & 29.1 & 29.2 & 27.8 & 33.2 & 32.2 & 121.0 & 30342 \\
+ & 1024 & 42.9 & 42.4 & 42.6 & 59.8 & 59.0 & 139.4 & 42399 \\
+\noalign{\smallskip}
+decaps & 512 & 25.9 & 25.7 & 24.7 & 93.2 & 28.5 & 88.1 & 25869 \\
+ & 768 & 40.1 & 38.8 & 38.4 & 113.0 & 42.7 & 132.4 & 36069 \\
+ & 1024 & 56.7 & 56.2 & 53.7 & 77.9 & 74.7 & 154.9 & 48678 \\
+\noalign{\smallskip}
+encrypt & 512 & 21.1 & 20.8 & 19.3 & 28.2 & 24.4 & 26.0 & 24217 \\
+ & 768 & 32.2 & 31.1 & 29.3 & 38.0 & 35.8 & 125.1 & 35207 \\
+ & 1024 & 45.5 & 44.4 & 42.7 & 58.1 & 49.8 & 141.5 & 48919 \\
+\noalign{\smallskip}
+decrypt & 512 & 28.7 & 28.1 & 27.1 & 35.4 & 46.0 & 119.5 & 28827 \\
+ & 768 & 42.8 & 42.9 & 39.4 & 48.0 & 47.4 & 134.2 & 40198 \\
+ & 1024 & 61.3 & 60.9 & 56.5 & 72.5 & 66.9 & 156.8 & 53941 \\
+\noalign{\smallskip}
+dkcheck & 512 & 1.2 & 1.2 & 1.2 & 2.5 & 2.9 & 2.9 & 544 \\
+ & 768 & 1.5 & 1.4 & 1.4 & 2.0 & 1.8 & 2.2 & 544 \\
+ & 1024 & 1.9 & 1.9 & 1.9 & 2.3 & 2.2 & 2.7 & 544 \\
+\hline
+\end{tabular}
+\end{table*}

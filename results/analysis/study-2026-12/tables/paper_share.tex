@@ -1,0 +1,31 @@
+\begin{table*}[!t]
+\centering
+\caption{Encapsulation share of the mean client-observed latency (\%, Server-Timing \emph{kem} over k6 request duration) and mean server process CPU (\% of all 10 cores) under concurrency, mean over five runs.}
+\label{tab:paper-share}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrrrrr}
+\hline
+ & & \multicolumn{3}{c}{ML-KEM-512} & \multicolumn{3}{c}{ML-KEM-768} & \multicolumn{3}{c}{ML-KEM-1024} \\
+Metric & VUs & .NET 9 & .NET 10 & .NET 11 & .NET 9 & .NET 10 & .NET 11 & .NET 9 & .NET 10 & .NET 11 \\
+\hline
+KEM share (\%) & 1 & 23.3 & 26.1 & 27.9 & 32.1 & 35.1 & 36.5 & 35.6 & 40.7 & 42.1 \\
+ & 10 & 24.4 & 24.2 & 27.2 & 31.9 & 31.7 & 35.2 & 35.4 & 35.5 & 39.4 \\
+ & 50 & 7.8 & 8.0 & 6.9 & 9.6 & 9.7 & 8.6 & 9.5 & 9.5 & 8.7 \\
+ & 100 & 4.0 & 4.1 & 3.4 & 4.8 & 5.0 & 4.3 & 4.6 & 4.9 & 4.4 \\
+ & 500 & 0.8 & 0.8 & 0.7 & 1.0 & 1.0 & 0.9 & 0.9 & 0.9 & 0.9 \\
+\hline
+KEM (\textmu s) & 1 & 21 & 21 & 24 & 33 & 33 & 37 & 48 & 47 & 51 \\
+ & 10 & 46 & 45 & 60 & 67 & 65 & 90 & 96 & 96 & 129 \\
+ & 50 & 85 & 88 & 83 & 120 & 120 & 118 & 152 & 153 & 151 \\
+ & 100 & 96 & 101 & 88 & 133 & 133 & 126 & 163 & 173 & 164 \\
+ & 500 & 97 & 94 & 91 & 148 & 146 & 140 & 187 & 188 & 181 \\
+\hline
+CPU (\%) & 1 & 37 & 20 & 22 & 35 & 17 & 20 & 39 & 21 & 20 \\
+ & 10 & 44 & 43 & 50 & 48 & 46 & 54 & 52 & 51 & 58 \\
+ & 50 & 48 & 46 & 47 & 52 & 52 & 52 & 55 & 54 & 55 \\
+ & 100 & 46 & 45 & 45 & 50 & 51 & 50 & 52 & 52 & 54 \\
+ & 500 & 42 & 40 & 42 & 45 & 45 & 46 & 49 & 48 & 48 \\
+\hline
+\end{tabular}
+\end{table*}

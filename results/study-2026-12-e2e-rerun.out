@@ -1,0 +1,32 @@
+[16:40:32] environment -> /Users/arianagashi/ML-KEM/results/raw/study-2026-12/env-e2e-20261204-164032.json
+[16:40:32] e2e run 1/5 net9.0 level order: 512 768 1024 
+[16:40:47] cool-down 20s
+[16:41:08] e2e run 1/5 net10.0 level order: 512 768 1024 
+[16:41:22] cool-down 20s
+[16:41:43] e2e run 1/5 net11.0 level order: 512 768 1024 
+[16:41:57] cool-down 20s
+[16:42:18] e2e run 2/5 net10.0 level order: 768 1024 512 
+[16:42:32] cool-down 20s
+[16:42:53] e2e run 2/5 net11.0 level order: 768 1024 512 
+[16:43:07] cool-down 20s
+[16:43:28] e2e run 2/5 net9.0 level order: 768 1024 512 
+[16:43:43] cool-down 20s
+[16:44:03] e2e run 3/5 net11.0 level order: 1024 512 768 
+[16:44:18] cool-down 20s
+[16:44:39] e2e run 3/5 net9.0 level order: 1024 512 768 
+[16:44:53] cool-down 20s
+[16:45:14] e2e run 3/5 net10.0 level order: 1024 512 768 
+[16:45:28] cool-down 20s
+[16:45:49] e2e run 4/5 net9.0 level order: 512 768 1024 
+[16:46:03] cool-down 20s
+[16:46:24] e2e run 4/5 net10.0 level order: 512 768 1024 
+[16:46:38] cool-down 20s
+[16:46:59] e2e run 4/5 net11.0 level order: 512 768 1024 
+[16:47:14] cool-down 20s
+[16:47:34] e2e run 5/5 net10.0 level order: 768 1024 512 
+[16:47:48] cool-down 20s
+[16:48:09] e2e run 5/5 net11.0 level order: 768 1024 512 
+[16:48:24] cool-down 20s
+[16:48:44] e2e run 5/5 net9.0 level order: 768 1024 512 
+[16:48:59] cool-down 20s
+[16:49:19] done: /Users/arianagashi/ML-KEM/results/raw/study-2026-12

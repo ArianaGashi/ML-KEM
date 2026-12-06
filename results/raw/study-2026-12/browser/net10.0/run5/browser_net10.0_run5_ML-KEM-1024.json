@@ -1,0 +1,14 @@
+{
+ "schema": "mlkem-browser-benchmark/1",
+ "runtime": "net10.0",
+ "run": 5,
+ "level": "MLKem1024",
+ "warmup": 1000,
+ "prewarmRounds": 3,
+ "requests": 5000,
+ "apiUrl": "https://127.0.0.1:7123/api/PostQuantumCrypto",
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+ "startedUtc": "2026-12-06T18:49:46.388Z",
+ "finishedUtc": "2026-12-06T18:49:53.599Z",
+ "timerResolutionNote": "performance.now() (browser may coarsen timer precision)"
+}

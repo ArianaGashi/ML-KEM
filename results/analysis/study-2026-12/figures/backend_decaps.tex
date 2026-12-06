@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{axis}[ybar, bar width=5pt, width=\columnwidth, height=5.2cm, title={Backend decaps (median, 95\% CI)}, ylabel={Time ($\mu$s)}, symbolic x coords={ML-KEM-512,ML-KEM-768,ML-KEM-1024}, xtick=data, ymin=0, x tick label style={rotate=30, anchor=east, font=\scriptsize}, tick label style={font=\scriptsize}, legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=-1}, enlarge x limits=0.08, grid=major, grid style={gray!25}, label style={font=\small}, title style={font=\small, yshift=12pt}]
+\addplot+[error bars/.cd, y dir=both, y explicit] coordinates {(ML-KEM-512,25.8832) +- (0,1.30643) (ML-KEM-768,40.15) +- (0,2.08389) (ML-KEM-1024,56.7334) +- (0,1.74739)};
+\addlegendentry{net9.0}
+\addplot+[error bars/.cd, y dir=both, y explicit] coordinates {(ML-KEM-512,25.6545) +- (0,0.8609) (ML-KEM-768,38.8415) +- (0,0.935112) (ML-KEM-1024,56.2168) +- (0,0.992963)};
+\addlegendentry{net10.0}
+\addplot+[error bars/.cd, y dir=both, y explicit] coordinates {(ML-KEM-512,24.6668) +- (0,0.733725) (ML-KEM-768,38.3832) +- (0,0.774012) (ML-KEM-1024,53.7168) +- (0,1.38299)};
+\addlegendentry{net11.0}
+\end{axis}
+\end{tikzpicture}

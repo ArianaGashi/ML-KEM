@@ -1,0 +1,31 @@
+\begin{tikzpicture}
+\begin{axis}[title={ML-KEM share of latency, ML-KEM-512}, xlabel={Concurrent clients (VUs)}, ylabel={Encapsulation share (\%)}, width=\columnwidth, height=5.2cm, grid=major, grid style={gray!25}, legend pos=north east, legend style={font=\scriptsize}, tick label style={font=\scriptsize}, label style={font=\small}, title style={font=\small}, xmode=log, xtick={1,10,50,100,500}, xticklabels={1,10,50,100,500}]
+\addplot+[mark size=1.5pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=y, y error=e] {
+x y e
+1 23.29 0.335608
+10 24.4167 0.473925
+50 7.7962 0.281446
+100 3.98263 0.183985
+500 0.832697 0.0109064
+};
+\addlegendentry{net9.0}
+\addplot+[mark size=1.5pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=y, y error=e] {
+x y e
+1 26.128 0.318194
+10 24.2441 0.138055
+50 7.96367 0.489028
+100 4.14662 0.316854
+500 0.811247 0.0307007
+};
+\addlegendentry{net10.0}
+\addplot+[mark size=1.5pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=y, y error=e] {
+x y e
+1 27.9403 0.208846
+10 27.2079 0.290722
+50 6.88955 0.177898
+100 3.41461 0.129168
+500 0.683387 0.0274074
+};
+\addlegendentry{net11.0}
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,31 @@
+\begin{tikzpicture}
+\begin{axis}[title={P95 latency, ML-KEM-768}, xlabel={Concurrent clients (VUs)}, ylabel={P95 latency (ms)}, width=\columnwidth, height=5.2cm, grid=major, grid style={gray!25}, legend pos=north west, legend style={font=\scriptsize}, tick label style={font=\scriptsize}, label style={font=\small}, title style={font=\small}, xmode=log, ymode=log, xtick={1,10,50,100,500}, xticklabels={1,10,50,100,500}]
+\addplot+[mark size=1.5pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=y, y error=e] {
+x y e
+1 0.12 0
+10 0.3158 0.0139487
+50 2.3626 0.0671395
+100 4.96922 0.0852332
+500 26.9712 0.182595
+};
+\addlegendentry{net9.0}
+\addplot+[mark size=1.5pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=y, y error=e] {
+x y e
+1 0.1098 0.00296443
+10 0.3124 0.00884985
+50 2.3354 0.0993548
+100 4.9018 0.202702
+500 26.0074 0.673351
+};
+\addlegendentry{net10.0}
+\addplot+[mark size=1.5pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=y, y error=e] {
+x y e
+1 0.107 0.00175598
+10 0.474 0.0143465
+50 2.9616 0.137454
+100 5.5742 0.348505
+500 27.9183 0.770638
+};
+\addlegendentry{net11.0}
+\end{axis}
+\end{tikzpicture}

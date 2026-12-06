@@ -1,0 +1,22 @@
+\begin{table*}[!t]
+\centering
+\caption{Decomposition of mean end-to-end latency (ms) from Server-Timing (Angular in the browser, performance.now()).}
+\label{tab:browser-decomp}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\hline
+Runtime & Variant & Client+net+TLS & Framework & Service (non-KEM) & ML-KEM encaps & Total \\
+\hline
+net9.0 & ML-KEM-512 & 0.559 & 0.014 & 0.0066 & 0.0247 & 0.604 \\
+net9.0 & ML-KEM-768 & 0.560 & 0.015 & 0.0070 & 0.0362 & 0.618 \\
+net9.0 & ML-KEM-1024 & 0.570 & 0.016 & 0.0079 & 0.0517 & 0.646 \\
+net10.0 & ML-KEM-512 & 0.789 & 0.039 & 0.0214 & 0.0926 & 0.942 \\
+net10.0 & ML-KEM-768 & 0.854 & 0.039 & 0.0225 & 0.1227 & 1.039 \\
+net10.0 & ML-KEM-1024 & 1.095 & 0.050 & 0.0277 & 0.1775 & 1.350 \\
+net11.0 & ML-KEM-512 & 0.779 & 0.046 & 0.0194 & 0.1011 & 0.946 \\
+net11.0 & ML-KEM-768 & 0.856 & 0.050 & 0.0222 & 0.1466 & 1.074 \\
+net11.0 & ML-KEM-1024 & 0.984 & 0.060 & 0.0267 & 0.2115 & 1.282 \\
+\hline
+\end{tabular}
+\end{table*}

@@ -1,0 +1,22 @@
+\begin{table*}[!t]
+\centering
+\caption{Sequential end-to-end HTTPS latency (k6, keep-alive, loopback) and ML-KEM encapsulation share.}
+\label{tab:e2e}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrr}
+\hline
+Runtime & Variant & Mean (ms) [95\% CI] & Median & P95 & P99 & KEM (ms) & KEM share (\%) \\
+\hline
+net9.0 & ML-KEM-512 & 0.093 [0.091, 0.095] & 0.089 & 0.109 & 0.167 & 0.0218 & 23.53 \\
+net9.0 & ML-KEM-768 & 0.103 [0.100, 0.105] & 0.098 & 0.119 & 0.169 & 0.0330 & 32.18 \\
+net9.0 & ML-KEM-1024 & 0.134 [0.132, 0.136] & 0.127 & 0.158 & 0.318 & 0.0482 & 35.91 \\
+net10.0 & ML-KEM-512 & 0.087 [0.083, 0.091] & 0.082 & 0.102 & 0.152 & 0.0221 & 25.51 \\
+net10.0 & ML-KEM-768 & 0.100 [0.097, 0.104] & 0.094 & 0.111 & 0.181 & 0.0344 & 34.36 \\
+net10.0 & ML-KEM-1024 & 0.120 [0.119, 0.122] & 0.114 & 0.135 & 0.238 & 0.0476 & 39.57 \\
+net11.0 & ML-KEM-512 & 0.091 [0.090, 0.092] & 0.084 & 0.098 & 0.474 & 0.0256 & 28.07 \\
+net11.0 & ML-KEM-768 & 0.106 [0.105, 0.108] & 0.099 & 0.110 & 0.491 & 0.0390 & 36.66 \\
+net11.0 & ML-KEM-1024 & 0.130 [0.126, 0.134] & 0.118 & 0.137 & 0.523 & 0.0541 & 41.53 \\
+\hline
+\end{tabular}
+\end{table*}

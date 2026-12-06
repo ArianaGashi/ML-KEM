@@ -47,7 +47,7 @@ latency as load grows. On an Apple M4, all key generation, encapsulation and dec
 15.8 and 56.7\us{} (5 independent runs $\times$ 10{,}000 iterations per configuration). Median times differ by at most
 3.4\% between .NET~9 and 10; .NET~11 is 7--9\% faster in five of 54 comparisons (full encryption/decryption calls),
 but it performs 37--67$\times$ more gen0 garbage collections in the same loop and its P99 latency is a median 2.6$\times$
-that of .NET~10. Under a closed-model load of 1--500 clients (73 million requests, no errors), throughput peaks at
+that of .NET~10. Under a closed-model load of 1--500 clients (365 million measured requests, no errors in the measured phases), throughput peaks at
 50 clients (up to 42.1k/37.8k/29.4k requests/s for ML-KEM-512/768/1024) and .NET~11 reaches 6--9\% lower peaks. Using
 per-request W3C Server-Timing, encapsulation accounts for 23--42\% of mean latency for a single headless client but
 only 0.7--1.0\% at 500 clients, where queueing dominates; the earlier ``below 3\%'' result therefore depends on the client
@@ -340,7 +340,9 @@ runtimes' thread pools or I/O loops wait for work, but neither was measured dire
 \input{\resdir/tables/paper_load.tex}
 \input{\resdir/tables/paper_peak.tex}
 
-The 225 load processes served 73.1 million requests without a single error. For every runtime and parameter set,
+The 225 load processes served 365.3 million measured requests without a single error. At 500 clients, 44 of the 45
+runs saw connection resets while the 500 connections were being opened at the start of the warm-up (1.54 million failed
+attempts in total, all within the 15~s warm-up); none occurred during a measured phase. For every runtime and parameter set,
 throughput rises steeply from 1 to 10 clients, peaks at 50 clients, and declines slightly at 100 and 500 clients while
 latency grows roughly in proportion to the number of clients (Table~\ref{tab:paper-load}, Fig.~\ref{fig:throughput}).
 Peak throughput was 41.5k--42.1k requests/s for ML-KEM-512, 37.3k--37.8k for ML-KEM-768 and 29.2k--29.4k for

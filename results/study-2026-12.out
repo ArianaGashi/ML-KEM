@@ -1,0 +1,815 @@
+[19:52:26] environment -> /Users/arianagashi/ML-KEM/results/raw/study-2026-12/env.json
+[19:52:26] publish net9.0
+[19:52:28] publish net10.0
+[19:52:29] publish net11.0
+[19:52:30] backend run 1/5 net9.0
+[net9.0] run 1: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-512  decrypt  mean 0.0294 ms  median 0.0295 ms  p99 0.0344 ms  alloc 28744 B/op
+  ML-KEM-512  decaps   mean 0.0262 ms  median 0.0267 ms  p99 0.0328 ms  alloc 25864 B/op
+  ML-KEM-768  encrypt  mean 0.0328 ms  median 0.0333 ms  p99 0.0380 ms  alloc 35057 B/op
+  ML-KEM-1024 decaps   mean 0.0573 ms  median 0.0583 ms  p99 0.0631 ms  alloc 48744 B/op
+  ML-KEM-1024 encaps   mean 0.0435 ms  median 0.0442 ms  p99 0.0500 ms  alloc 42249 B/op
+  ML-KEM-768  decrypt  mean 0.0440 ms  median 0.0445 ms  p99 0.0502 ms  alloc 40032 B/op
+  ML-KEM-512  dkcheck  mean 0.0011 ms  median 0.0011 ms  p99 0.0014 ms  alloc 544 B/op
+  ML-KEM-1024 dkcheck  mean 0.0019 ms  median 0.0018 ms  p99 0.0025 ms  alloc 544 B/op
+  ML-KEM-512  encaps   mean 0.0187 ms  median 0.0191 ms  p99 0.0222 ms  alloc 20729 B/op
+  ML-KEM-512  encrypt  mean 0.0217 ms  median 0.0217 ms  p99 0.0281 ms  alloc 24265 B/op
+  ML-KEM-768  keygen   mean 0.0282 ms  median 0.0282 ms  p99 0.0328 ms  alloc 26812 B/op
+  ML-KEM-1024 keygen   mean 0.0420 ms  median 0.0415 ms  p99 0.0493 ms  alloc 38331 B/op
+  ML-KEM-512  keygen   mean 0.0163 ms  median 0.0165 ms  p99 0.0190 ms  alloc 17822 B/op
+  ML-KEM-768  encaps   mean 0.0293 ms  median 0.0299 ms  p99 0.0337 ms  alloc 30281 B/op
+  ML-KEM-1024 decrypt  mean 0.0614 ms  median 0.0625 ms  p99 0.0696 ms  alloc 53960 B/op
+  ML-KEM-768  decaps   mean 0.0393 ms  median 0.0400 ms  p99 0.0438 ms  alloc 36064 B/op
+  ML-KEM-1024 encrypt  mean 0.0459 ms  median 0.0467 ms  p99 0.0527 ms  alloc 48881 B/op
+  ML-KEM-768  dkcheck  mean 0.0015 ms  median 0.0014 ms  p99 0.0020 ms  alloc 544 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net9.0_run1.csv.gz
+[19:52:38] cool-down 20s
+[19:52:58] backend run 1/5 net10.0
+[net10.0] run 1: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-512  decrypt  mean 0.0311 ms  median 0.0295 ms  p99 0.0673 ms  alloc 28680 B/op
+  ML-KEM-512  decaps   mean 0.0258 ms  median 0.0253 ms  p99 0.0287 ms  alloc 25984 B/op
+  ML-KEM-768  encrypt  mean 0.0318 ms  median 0.0308 ms  p99 0.0341 ms  alloc 35001 B/op
+  ML-KEM-1024 decaps   mean 0.0557 ms  median 0.0567 ms  p99 0.0590 ms  alloc 48448 B/op
+  ML-KEM-1024 encaps   mean 0.0427 ms  median 0.0435 ms  p99 0.0470 ms  alloc 42401 B/op
+  ML-KEM-768  decrypt  mean 0.0434 ms  median 0.0439 ms  p99 0.0461 ms  alloc 40160 B/op
+  ML-KEM-512  dkcheck  mean 0.0011 ms  median 0.0010 ms  p99 0.0013 ms  alloc 544 B/op
+  ML-KEM-1024 dkcheck  mean 0.0019 ms  median 0.0018 ms  p99 0.0022 ms  alloc 544 B/op
+  ML-KEM-512  encaps   mean 0.0187 ms  median 0.0190 ms  p99 0.0200 ms  alloc 20689 B/op
+  ML-KEM-512  encrypt  mean 0.0211 ms  median 0.0205 ms  p99 0.0225 ms  alloc 24209 B/op
+  ML-KEM-768  keygen   mean 0.0282 ms  median 0.0281 ms  p99 0.0315 ms  alloc 26767 B/op
+  ML-KEM-1024 keygen   mean 0.0415 ms  median 0.0405 ms  p99 0.0451 ms  alloc 38258 B/op
+  ML-KEM-512  keygen   mean 0.0160 ms  median 0.0159 ms  p99 0.0176 ms  alloc 17753 B/op
+  ML-KEM-768  encaps   mean 0.0292 ms  median 0.0299 ms  p99 0.0308 ms  alloc 30241 B/op
+  ML-KEM-1024 decrypt  mean 0.0609 ms  median 0.0617 ms  p99 0.0648 ms  alloc 53864 B/op
+  ML-KEM-768  decaps   mean 0.0390 ms  median 0.0398 ms  p99 0.0414 ms  alloc 35992 B/op
+  ML-KEM-1024 encrypt  mean 0.0457 ms  median 0.0467 ms  p99 0.0484 ms  alloc 48633 B/op
+  ML-KEM-768  dkcheck  mean 0.0014 ms  median 0.0014 ms  p99 0.0017 ms  alloc 544 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net10.0_run1.csv.gz
+[19:53:05] cool-down 20s
+[19:53:25] backend run 1/5 net11.0
+[net11.0] run 1: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-512  decrypt  mean 0.0300 ms  median 0.0272 ms  p99 0.1213 ms  alloc 28680 B/op
+  ML-KEM-512  decaps   mean 0.0259 ms  median 0.0240 ms  p99 0.0336 ms  alloc 25984 B/op
+  ML-KEM-768  encrypt  mean 0.0312 ms  median 0.0288 ms  p99 0.1253 ms  alloc 35196 B/op
+  ML-KEM-1024 decaps   mean 0.0563 ms  median 0.0551 ms  p99 0.1535 ms  alloc 48640 B/op
+  ML-KEM-1024 encaps   mean 0.0431 ms  median 0.0425 ms  p99 0.1393 ms  alloc 42252 B/op
+  ML-KEM-768  decrypt  mean 0.0413 ms  median 0.0393 ms  p99 0.1348 ms  alloc 40352 B/op
+  ML-KEM-512  dkcheck  mean 0.0010 ms  median 0.0010 ms  p99 0.0017 ms  alloc 544 B/op
+  ML-KEM-1024 dkcheck  mean 0.0019 ms  median 0.0018 ms  p99 0.0026 ms  alloc 544 B/op
+  ML-KEM-512  encaps   mean 0.0190 ms  median 0.0176 ms  p99 0.0230 ms  alloc 20902 B/op
+  ML-KEM-512  encrypt  mean 0.0204 ms  median 0.0190 ms  p99 0.0271 ms  alloc 24201 B/op
+  ML-KEM-768  keygen   mean 0.0286 ms  median 0.0278 ms  p99 0.1157 ms  alloc 26769 B/op
+  ML-KEM-1024 keygen   mean 0.0424 ms  median 0.0407 ms  p99 0.1364 ms  alloc 38257 B/op
+  ML-KEM-512  keygen   mean 0.0165 ms  median 0.0162 ms  p99 0.0193 ms  alloc 17750 B/op
+  ML-KEM-768  encaps   mean 0.0299 ms  median 0.0297 ms  p99 0.1204 ms  alloc 30463 B/op
+  ML-KEM-1024 decrypt  mean 0.0588 ms  median 0.0581 ms  p99 0.1578 ms  alloc 53864 B/op
+  ML-KEM-768  decaps   mean 0.0390 ms  median 0.0382 ms  p99 0.1298 ms  alloc 35992 B/op
+  ML-KEM-1024 encrypt  mean 0.0451 ms  median 0.0445 ms  p99 0.1413 ms  alloc 48842 B/op
+  ML-KEM-768  dkcheck  mean 0.0015 ms  median 0.0014 ms  p99 0.0022 ms  alloc 544 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net11.0_run1.csv.gz
+[19:53:33] cool-down 20s
+[19:53:53] backend run 2/5 net10.0
+[net10.0] run 2: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-1024 encaps   mean 0.0448 ms  median 0.0438 ms  p99 0.0861 ms  alloc 42593 B/op
+  ML-KEM-768  encaps   mean 0.0287 ms  median 0.0278 ms  p99 0.0310 ms  alloc 30433 B/op
+  ML-KEM-512  decrypt  mean 0.0286 ms  median 0.0276 ms  p99 0.0316 ms  alloc 28704 B/op
+  ML-KEM-1024 dkcheck  mean 0.0019 ms  median 0.0020 ms  p99 0.0022 ms  alloc 544 B/op
+  ML-KEM-512  dkcheck  mean 0.0010 ms  median 0.0010 ms  p99 0.0012 ms  alloc 544 B/op
+  ML-KEM-768  decaps   mean 0.0390 ms  median 0.0393 ms  p99 0.0418 ms  alloc 36184 B/op
+  ML-KEM-1024 encrypt  mean 0.0449 ms  median 0.0434 ms  p99 0.0485 ms  alloc 48825 B/op
+  ML-KEM-768  dkcheck  mean 0.0015 ms  median 0.0015 ms  p99 0.0018 ms  alloc 544 B/op
+  ML-KEM-768  decrypt  mean 0.0426 ms  median 0.0418 ms  p99 0.0456 ms  alloc 39968 B/op
+  ML-KEM-768  encrypt  mean 0.0317 ms  median 0.0307 ms  p99 0.0340 ms  alloc 35193 B/op
+  ML-KEM-1024 decrypt  mean 0.0610 ms  median 0.0603 ms  p99 0.0734 ms  alloc 53672 B/op
+  ML-KEM-512  encaps   mean 0.0189 ms  median 0.0192 ms  p99 0.0201 ms  alloc 20881 B/op
+  ML-KEM-1024 keygen   mean 0.0417 ms  median 0.0413 ms  p99 0.0454 ms  alloc 38260 B/op
+  ML-KEM-768  keygen   mean 0.0269 ms  median 0.0262 ms  p99 0.0296 ms  alloc 26705 B/op
+  ML-KEM-512  keygen   mean 0.0159 ms  median 0.0155 ms  p99 0.0175 ms  alloc 17751 B/op
+  ML-KEM-1024 decaps   mean 0.0554 ms  median 0.0555 ms  p99 0.0592 ms  alloc 48640 B/op
+  ML-KEM-512  encrypt  mean 0.0210 ms  median 0.0214 ms  p99 0.0225 ms  alloc 24209 B/op
+  ML-KEM-512  decaps   mean 0.0258 ms  median 0.0263 ms  p99 0.0276 ms  alloc 25984 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net10.0_run2.csv.gz
+[19:54:00] cool-down 20s
+[19:54:20] backend run 2/5 net11.0
+[net11.0] run 2: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-1024 encaps   mean 0.0453 ms  median 0.0429 ms  p99 0.1409 ms  alloc 42636 B/op
+  ML-KEM-768  encaps   mean 0.0287 ms  median 0.0266 ms  p99 0.1205 ms  alloc 30271 B/op
+  ML-KEM-512  decrypt  mean 0.0303 ms  median 0.0290 ms  p99 0.1232 ms  alloc 28953 B/op
+  ML-KEM-1024 dkcheck  mean 0.0019 ms  median 0.0020 ms  p99 0.0027 ms  alloc 544 B/op
+  ML-KEM-512  dkcheck  mean 0.0010 ms  median 0.0010 ms  p99 0.0018 ms  alloc 544 B/op
+  ML-KEM-768  decaps   mean 0.0388 ms  median 0.0376 ms  p99 0.1320 ms  alloc 35992 B/op
+  ML-KEM-1024 encrypt  mean 0.0451 ms  median 0.0432 ms  p99 0.1395 ms  alloc 49229 B/op
+  ML-KEM-768  dkcheck  mean 0.0015 ms  median 0.0015 ms  p99 0.0022 ms  alloc 544 B/op
+  ML-KEM-768  decrypt  mean 0.0403 ms  median 0.0382 ms  p99 0.1332 ms  alloc 39968 B/op
+  ML-KEM-768  encrypt  mean 0.0312 ms  median 0.0298 ms  p99 0.1242 ms  alloc 35196 B/op
+  ML-KEM-1024 decrypt  mean 0.0574 ms  median 0.0555 ms  p99 0.1545 ms  alloc 53864 B/op
+  ML-KEM-512  encaps   mean 0.0186 ms  median 0.0173 ms  p99 0.0231 ms  alloc 20709 B/op
+  ML-KEM-1024 keygen   mean 0.0431 ms  median 0.0419 ms  p99 0.1383 ms  alloc 38341 B/op
+  ML-KEM-768  keygen   mean 0.0275 ms  median 0.0270 ms  p99 0.1078 ms  alloc 26707 B/op
+  ML-KEM-512  keygen   mean 0.0163 ms  median 0.0156 ms  p99 0.0193 ms  alloc 17751 B/op
+  ML-KEM-1024 decaps   mean 0.0553 ms  median 0.0546 ms  p99 0.1464 ms  alloc 48448 B/op
+  ML-KEM-512  encrypt  mean 0.0207 ms  median 0.0204 ms  p99 0.0274 ms  alloc 24201 B/op
+  ML-KEM-512  decaps   mean 0.0265 ms  median 0.0255 ms  p99 0.1019 ms  alloc 25792 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net11.0_run2.csv.gz
+[19:54:28] cool-down 20s
+[19:54:48] backend run 2/5 net9.0
+[net9.0] run 2: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-1024 encaps   mean 0.0443 ms  median 0.0412 ms  p99 0.0866 ms  alloc 42441 B/op
+  ML-KEM-768  encaps   mean 0.0286 ms  median 0.0276 ms  p99 0.0308 ms  alloc 30281 B/op
+  ML-KEM-512  decrypt  mean 0.0290 ms  median 0.0282 ms  p99 0.0312 ms  alloc 28744 B/op
+  ML-KEM-1024 dkcheck  mean 0.0020 ms  median 0.0019 ms  p99 0.0023 ms  alloc 544 B/op
+  ML-KEM-512  dkcheck  mean 0.0010 ms  median 0.0010 ms  p99 0.0013 ms  alloc 544 B/op
+  ML-KEM-768  decaps   mean 0.0396 ms  median 0.0399 ms  p99 0.0423 ms  alloc 36256 B/op
+  ML-KEM-1024 encrypt  mean 0.0454 ms  median 0.0439 ms  p99 0.0488 ms  alloc 48881 B/op
+  ML-KEM-768  dkcheck  mean 0.0015 ms  median 0.0015 ms  p99 0.0018 ms  alloc 544 B/op
+  ML-KEM-768  decrypt  mean 0.0432 ms  median 0.0418 ms  p99 0.0463 ms  alloc 40224 B/op
+  ML-KEM-768  encrypt  mean 0.0320 ms  median 0.0313 ms  p99 0.0342 ms  alloc 35057 B/op
+  ML-KEM-1024 decrypt  mean 0.0610 ms  median 0.0604 ms  p99 0.0650 ms  alloc 53960 B/op
+  ML-KEM-512  encaps   mean 0.0186 ms  median 0.0180 ms  p99 0.0199 ms  alloc 20729 B/op
+  ML-KEM-1024 keygen   mean 0.0419 ms  median 0.0410 ms  p99 0.0458 ms  alloc 38334 B/op
+  ML-KEM-768  keygen   mean 0.0271 ms  median 0.0265 ms  p99 0.0298 ms  alloc 26778 B/op
+  ML-KEM-512  keygen   mean 0.0161 ms  median 0.0157 ms  p99 0.0177 ms  alloc 17822 B/op
+  ML-KEM-1024 decaps   mean 0.0558 ms  median 0.0567 ms  p99 0.0594 ms  alloc 48552 B/op
+  ML-KEM-512  encrypt  mean 0.0211 ms  median 0.0203 ms  p99 0.0226 ms  alloc 24265 B/op
+  ML-KEM-512  decaps   mean 0.0256 ms  median 0.0251 ms  p99 0.0277 ms  alloc 25864 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net9.0_run2.csv.gz
+[19:54:55] cool-down 20s
+[19:55:15] backend run 3/5 net11.0
+[net11.0] run 3: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-512  dkcheck  mean 0.0022 ms  median 0.0020 ms  p99 0.0057 ms  alloc 544 B/op
+  ML-KEM-1024 keygen   mean 0.0419 ms  median 0.0391 ms  p99 0.1390 ms  alloc 38259 B/op
+  ML-KEM-1024 encrypt  mean 0.0451 ms  median 0.0421 ms  p99 0.1474 ms  alloc 49035 B/op
+  ML-KEM-512  keygen   mean 0.0161 ms  median 0.0150 ms  p99 0.0193 ms  alloc 17752 B/op
+  ML-KEM-768  dkcheck  mean 0.0014 ms  median 0.0014 ms  p99 0.0021 ms  alloc 544 B/op
+  ML-KEM-768  encaps   mean 0.0290 ms  median 0.0270 ms  p99 0.1238 ms  alloc 30271 B/op
+  ML-KEM-768  encrypt  mean 0.0312 ms  median 0.0288 ms  p99 0.1278 ms  alloc 35196 B/op
+  ML-KEM-1024 dkcheck  mean 0.0019 ms  median 0.0019 ms  p99 0.0026 ms  alloc 544 B/op
+  ML-KEM-512  decrypt  mean 0.0300 ms  median 0.0285 ms  p99 0.1272 ms  alloc 28950 B/op
+  ML-KEM-512  encaps   mean 0.0186 ms  median 0.0172 ms  p99 0.0236 ms  alloc 20710 B/op
+  ML-KEM-1024 decaps   mean 0.0559 ms  median 0.0535 ms  p99 0.1585 ms  alloc 48640 B/op
+  ML-KEM-1024 decrypt  mean 0.0583 ms  median 0.0566 ms  p99 0.1615 ms  alloc 53864 B/op
+  ML-KEM-768  decaps   mean 0.0393 ms  median 0.0388 ms  p99 0.1340 ms  alloc 35992 B/op
+  ML-KEM-1024 encaps   mean 0.0435 ms  median 0.0429 ms  p99 0.1406 ms  alloc 42636 B/op
+  ML-KEM-768  decrypt  mean 0.0417 ms  median 0.0402 ms  p99 0.1359 ms  alloc 40544 B/op
+  ML-KEM-512  encrypt  mean 0.0203 ms  median 0.0187 ms  p99 0.0266 ms  alloc 24201 B/op
+  ML-KEM-768  keygen   mean 0.0273 ms  median 0.0257 ms  p99 0.1126 ms  alloc 26701 B/op
+  ML-KEM-512  decaps   mean 0.0257 ms  median 0.0250 ms  p99 0.0393 ms  alloc 25792 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net11.0_run3.csv.gz
+[19:55:23] cool-down 20s
+[19:55:43] backend run 3/5 net9.0
+[net9.0] run 3: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-512  dkcheck  mean 0.0020 ms  median 0.0019 ms  p99 0.0027 ms  alloc 544 B/op
+  ML-KEM-1024 keygen   mean 0.0422 ms  median 0.0408 ms  p99 0.0516 ms  alloc 38326 B/op
+  ML-KEM-1024 encrypt  mean 0.0455 ms  median 0.0440 ms  p99 0.0511 ms  alloc 48881 B/op
+  ML-KEM-512  keygen   mean 0.0161 ms  median 0.0157 ms  p99 0.0192 ms  alloc 17823 B/op
+  ML-KEM-768  dkcheck  mean 0.0014 ms  median 0.0014 ms  p99 0.0017 ms  alloc 544 B/op
+  ML-KEM-768  encaps   mean 0.0295 ms  median 0.0294 ms  p99 0.0335 ms  alloc 30473 B/op
+  ML-KEM-768  encrypt  mean 0.0324 ms  median 0.0312 ms  p99 0.0386 ms  alloc 35249 B/op
+  ML-KEM-1024 dkcheck  mean 0.0020 ms  median 0.0019 ms  p99 0.0022 ms  alloc 544 B/op
+  ML-KEM-512  decrypt  mean 0.0292 ms  median 0.0282 ms  p99 0.0332 ms  alloc 28936 B/op
+  ML-KEM-512  encaps   mean 0.0188 ms  median 0.0181 ms  p99 0.0218 ms  alloc 20729 B/op
+  ML-KEM-1024 decaps   mean 0.0570 ms  median 0.0573 ms  p99 0.0624 ms  alloc 49128 B/op
+  ML-KEM-1024 decrypt  mean 0.0613 ms  median 0.0601 ms  p99 0.0673 ms  alloc 54152 B/op
+  ML-KEM-768  decaps   mean 0.0394 ms  median 0.0388 ms  p99 0.0439 ms  alloc 36256 B/op
+  ML-KEM-1024 encaps   mean 0.0430 ms  median 0.0437 ms  p99 0.0475 ms  alloc 42441 B/op
+  ML-KEM-768  decrypt  mean 0.0432 ms  median 0.0423 ms  p99 0.0481 ms  alloc 40032 B/op
+  ML-KEM-512  encrypt  mean 0.0213 ms  median 0.0204 ms  p99 0.0248 ms  alloc 24265 B/op
+  ML-KEM-768  keygen   mean 0.0275 ms  median 0.0270 ms  p99 0.0311 ms  alloc 26778 B/op
+  ML-KEM-512  decaps   mean 0.0257 ms  median 0.0254 ms  p99 0.0291 ms  alloc 25864 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net9.0_run3.csv.gz
+[19:55:50] cool-down 20s
+[19:56:10] backend run 3/5 net10.0
+[net10.0] run 3: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-512  dkcheck  mean 0.0021 ms  median 0.0020 ms  p99 0.0032 ms  alloc 544 B/op
+  ML-KEM-1024 keygen   mean 0.0416 ms  median 0.0402 ms  p99 0.0530 ms  alloc 38259 B/op
+  ML-KEM-1024 encrypt  mean 0.0453 ms  median 0.0440 ms  p99 0.0503 ms  alloc 48825 B/op
+  ML-KEM-512  keygen   mean 0.0158 ms  median 0.0153 ms  p99 0.0185 ms  alloc 17750 B/op
+  ML-KEM-768  dkcheck  mean 0.0015 ms  median 0.0015 ms  p99 0.0018 ms  alloc 544 B/op
+  ML-KEM-768  encaps   mean 0.0291 ms  median 0.0296 ms  p99 0.0330 ms  alloc 30241 B/op
+  ML-KEM-768  encrypt  mean 0.0320 ms  median 0.0319 ms  p99 0.0361 ms  alloc 35001 B/op
+  ML-KEM-1024 dkcheck  mean 0.0019 ms  median 0.0018 ms  p99 0.0022 ms  alloc 544 B/op
+  ML-KEM-512  decrypt  mean 0.0286 ms  median 0.0277 ms  p99 0.0327 ms  alloc 28680 B/op
+  ML-KEM-512  encaps   mean 0.0186 ms  median 0.0182 ms  p99 0.0218 ms  alloc 20689 B/op
+  ML-KEM-1024 decaps   mean 0.0560 ms  median 0.0571 ms  p99 0.0616 ms  alloc 48640 B/op
+  ML-KEM-1024 decrypt  mean 0.0608 ms  median 0.0598 ms  p99 0.0669 ms  alloc 54056 B/op
+  ML-KEM-768  decaps   mean 0.0391 ms  median 0.0388 ms  p99 0.0436 ms  alloc 36184 B/op
+  ML-KEM-1024 encaps   mean 0.0424 ms  median 0.0423 ms  p99 0.0541 ms  alloc 42209 B/op
+  ML-KEM-768  decrypt  mean 0.0435 ms  median 0.0435 ms  p99 0.0482 ms  alloc 40160 B/op
+  ML-KEM-512  encrypt  mean 0.0214 ms  median 0.0217 ms  p99 0.0248 ms  alloc 24209 B/op
+  ML-KEM-768  keygen   mean 0.0268 ms  median 0.0261 ms  p99 0.0305 ms  alloc 26703 B/op
+  ML-KEM-512  decaps   mean 0.0257 ms  median 0.0262 ms  p99 0.0294 ms  alloc 25792 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net10.0_run3.csv.gz
+[19:56:18] cool-down 20s
+[19:56:38] backend run 4/5 net9.0
+[net9.0] run 4: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-1024 decaps   mean 0.0590 ms  median 0.0545 ms  p99 0.1361 ms  alloc 48744 B/op
+  ML-KEM-1024 dkcheck  mean 0.0019 ms  median 0.0018 ms  p99 0.0022 ms  alloc 544 B/op
+  ML-KEM-768  dkcheck  mean 0.0014 ms  median 0.0014 ms  p99 0.0017 ms  alloc 544 B/op
+  ML-KEM-768  encrypt  mean 0.0324 ms  median 0.0328 ms  p99 0.0367 ms  alloc 35057 B/op
+  ML-KEM-512  decrypt  mean 0.0287 ms  median 0.0278 ms  p99 0.0328 ms  alloc 28744 B/op
+  ML-KEM-512  dkcheck  mean 0.0010 ms  median 0.0010 ms  p99 0.0012 ms  alloc 544 B/op
+  ML-KEM-512  keygen   mean 0.0167 ms  median 0.0166 ms  p99 0.0198 ms  alloc 17874 B/op
+  ML-KEM-512  decaps   mean 0.0256 ms  median 0.0249 ms  p99 0.0294 ms  alloc 25864 B/op
+  ML-KEM-1024 keygen   mean 0.0419 ms  median 0.0412 ms  p99 0.0471 ms  alloc 38332 B/op
+  ML-KEM-1024 encrypt  mean 0.0458 ms  median 0.0445 ms  p99 0.0514 ms  alloc 48881 B/op
+  ML-KEM-768  encaps   mean 0.0298 ms  median 0.0298 ms  p99 0.0338 ms  alloc 30665 B/op
+  ML-KEM-512  encrypt  mean 0.0210 ms  median 0.0202 ms  p99 0.0244 ms  alloc 24265 B/op
+  ML-KEM-768  keygen   mean 0.0273 ms  median 0.0270 ms  p99 0.0309 ms  alloc 26777 B/op
+  ML-KEM-768  decrypt  mean 0.0434 ms  median 0.0433 ms  p99 0.0481 ms  alloc 40032 B/op
+  ML-KEM-512  encaps   mean 0.0190 ms  median 0.0184 ms  p99 0.0223 ms  alloc 20921 B/op
+  ML-KEM-1024 decrypt  mean 0.0611 ms  median 0.0605 ms  p99 0.0668 ms  alloc 53960 B/op
+  ML-KEM-768  decaps   mean 0.0394 ms  median 0.0390 ms  p99 0.0438 ms  alloc 36256 B/op
+  ML-KEM-1024 encaps   mean 0.0433 ms  median 0.0435 ms  p99 0.0478 ms  alloc 42633 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net9.0_run4.csv.gz
+[19:56:45] cool-down 20s
+[19:57:05] backend run 4/5 net10.0
+[net10.0] run 4: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-1024 decaps   mean 0.0588 ms  median 0.0552 ms  p99 0.1317 ms  alloc 48640 B/op
+  ML-KEM-1024 dkcheck  mean 0.0019 ms  median 0.0019 ms  p99 0.0022 ms  alloc 544 B/op
+  ML-KEM-768  dkcheck  mean 0.0015 ms  median 0.0015 ms  p99 0.0018 ms  alloc 544 B/op
+  ML-KEM-768  encrypt  mean 0.0319 ms  median 0.0307 ms  p99 0.0363 ms  alloc 35161 B/op
+  ML-KEM-512  decrypt  mean 0.0285 ms  median 0.0275 ms  p99 0.0322 ms  alloc 28680 B/op
+  ML-KEM-512  dkcheck  mean 0.0011 ms  median 0.0010 ms  p99 0.0013 ms  alloc 544 B/op
+  ML-KEM-512  keygen   mean 0.0175 ms  median 0.0170 ms  p99 0.0203 ms  alloc 17919 B/op
+  ML-KEM-512  decaps   mean 0.0253 ms  median 0.0246 ms  p99 0.0288 ms  alloc 25792 B/op
+  ML-KEM-1024 keygen   mean 0.0416 ms  median 0.0406 ms  p99 0.0469 ms  alloc 38257 B/op
+  ML-KEM-1024 encrypt  mean 0.0449 ms  median 0.0437 ms  p99 0.0503 ms  alloc 48601 B/op
+  ML-KEM-768  encaps   mean 0.0290 ms  median 0.0296 ms  p99 0.0327 ms  alloc 30153 B/op
+  ML-KEM-512  encrypt  mean 0.0210 ms  median 0.0201 ms  p99 0.0245 ms  alloc 24177 B/op
+  ML-KEM-768  keygen   mean 0.0270 ms  median 0.0263 ms  p99 0.0305 ms  alloc 26705 B/op
+  ML-KEM-768  decrypt  mean 0.0430 ms  median 0.0428 ms  p99 0.0476 ms  alloc 39968 B/op
+  ML-KEM-512  encaps   mean 0.0188 ms  median 0.0181 ms  p99 0.0220 ms  alloc 20793 B/op
+  ML-KEM-1024 decrypt  mean 0.0604 ms  median 0.0598 ms  p99 0.0668 ms  alloc 53672 B/op
+  ML-KEM-768  decaps   mean 0.0390 ms  median 0.0385 ms  p99 0.0434 ms  alloc 36184 B/op
+  ML-KEM-1024 encaps   mean 0.0418 ms  median 0.0409 ms  p99 0.0468 ms  alloc 42121 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net10.0_run4.csv.gz
+[19:57:13] cool-down 20s
+[19:57:33] backend run 4/5 net11.0
+[net11.0] run 4: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-1024 decaps   mean 0.0583 ms  median 0.0528 ms  p99 0.1615 ms  alloc 48640 B/op
+  ML-KEM-1024 dkcheck  mean 0.0019 ms  median 0.0018 ms  p99 0.0028 ms  alloc 544 B/op
+  ML-KEM-768  dkcheck  mean 0.0015 ms  median 0.0014 ms  p99 0.0023 ms  alloc 544 B/op
+  ML-KEM-768  encrypt  mean 0.0316 ms  median 0.0301 ms  p99 0.1266 ms  alloc 35268 B/op
+  ML-KEM-512  decrypt  mean 0.0271 ms  median 0.0252 ms  p99 0.1160 ms  alloc 28680 B/op
+  ML-KEM-512  dkcheck  mean 0.0010 ms  median 0.0010 ms  p99 0.0018 ms  alloc 544 B/op
+  ML-KEM-512  keygen   mean 0.0175 ms  median 0.0168 ms  p99 0.0204 ms  alloc 17919 B/op
+  ML-KEM-512  decaps   mean 0.0255 ms  median 0.0243 ms  p99 0.0329 ms  alloc 25792 B/op
+  ML-KEM-1024 keygen   mean 0.0421 ms  median 0.0416 ms  p99 0.1365 ms  alloc 38257 B/op
+  ML-KEM-1024 encrypt  mean 0.0443 ms  median 0.0426 ms  p99 0.1392 ms  alloc 48842 B/op
+  ML-KEM-768  encaps   mean 0.0291 ms  median 0.0275 ms  p99 0.1207 ms  alloc 30463 B/op
+  ML-KEM-512  encrypt  mean 0.0204 ms  median 0.0190 ms  p99 0.0261 ms  alloc 24201 B/op
+  ML-KEM-768  keygen   mean 0.0271 ms  median 0.0255 ms  p99 0.1098 ms  alloc 26707 B/op
+  ML-KEM-768  decrypt  mean 0.0409 ms  median 0.0406 ms  p99 0.1327 ms  alloc 39968 B/op
+  ML-KEM-512  encaps   mean 0.0190 ms  median 0.0186 ms  p99 0.0234 ms  alloc 20709 B/op
+  ML-KEM-1024 decrypt  mean 0.0585 ms  median 0.0576 ms  p99 0.1547 ms  alloc 53672 B/op
+  ML-KEM-768  decaps   mean 0.0399 ms  median 0.0392 ms  p99 0.1337 ms  alloc 36376 B/op
+  ML-KEM-1024 encaps   mean 0.0426 ms  median 0.0422 ms  p99 0.1360 ms  alloc 42252 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net11.0_run4.csv.gz
+[19:57:40] cool-down 20s
+[19:58:00] backend run 5/5 net10.0
+[net10.0] run 5: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-768  keygen   mean 0.0303 ms  median 0.0272 ms  p99 0.0811 ms  alloc 26704 B/op
+  ML-KEM-512  dkcheck  mean 0.0010 ms  median 0.0010 ms  p99 0.0012 ms  alloc 544 B/op
+  ML-KEM-512  keygen   mean 0.0159 ms  median 0.0155 ms  p99 0.0177 ms  alloc 17750 B/op
+  ML-KEM-1024 keygen   mean 0.0419 ms  median 0.0408 ms  p99 0.0457 ms  alloc 38258 B/op
+  ML-KEM-768  decrypt  mean 0.0429 ms  median 0.0425 ms  p99 0.0459 ms  alloc 39968 B/op
+  ML-KEM-1024 dkcheck  mean 0.0019 ms  median 0.0019 ms  p99 0.0022 ms  alloc 544 B/op
+  ML-KEM-768  encaps   mean 0.0293 ms  median 0.0291 ms  p99 0.0314 ms  alloc 30209 B/op
+  ML-KEM-512  encaps   mean 0.0189 ms  median 0.0182 ms  p99 0.0203 ms  alloc 20849 B/op
+  ML-KEM-1024 encaps   mean 0.0431 ms  median 0.0418 ms  p99 0.0462 ms  alloc 42561 B/op
+  ML-KEM-512  decrypt  mean 0.0287 ms  median 0.0281 ms  p99 0.0308 ms  alloc 28680 B/op
+  ML-KEM-512  decaps   mean 0.0255 ms  median 0.0259 ms  p99 0.0274 ms  alloc 25792 B/op
+  ML-KEM-768  decaps   mean 0.0387 ms  median 0.0378 ms  p99 0.0418 ms  alloc 35992 B/op
+  ML-KEM-512  encrypt  mean 0.0211 ms  median 0.0204 ms  p99 0.0227 ms  alloc 24225 B/op
+  ML-KEM-768  dkcheck  mean 0.0014 ms  median 0.0014 ms  p99 0.0017 ms  alloc 544 B/op
+  ML-KEM-1024 encrypt  mean 0.0456 ms  median 0.0444 ms  p99 0.0486 ms  alloc 48601 B/op
+  ML-KEM-1024 decaps   mean 0.0560 ms  median 0.0566 ms  p99 0.0598 ms  alloc 48640 B/op
+  ML-KEM-768  encrypt  mean 0.0321 ms  median 0.0315 ms  p99 0.0342 ms  alloc 34969 B/op
+  ML-KEM-1024 decrypt  mean 0.0617 ms  median 0.0626 ms  p99 0.0667 ms  alloc 54056 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net10.0_run5.csv.gz
+[19:58:08] cool-down 20s
+[19:58:28] backend run 5/5 net11.0
+[net11.0] run 5: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-768  keygen   mean 0.0299 ms  median 0.0261 ms  p99 0.1148 ms  alloc 26703 B/op
+  ML-KEM-512  dkcheck  mean 0.0010 ms  median 0.0010 ms  p99 0.0019 ms  alloc 544 B/op
+  ML-KEM-512  keygen   mean 0.0163 ms  median 0.0153 ms  p99 0.0194 ms  alloc 17749 B/op
+  ML-KEM-1024 keygen   mean 0.0422 ms  median 0.0399 ms  p99 0.1343 ms  alloc 38258 B/op
+  ML-KEM-768  decrypt  mean 0.0412 ms  median 0.0389 ms  p99 0.1340 ms  alloc 40160 B/op
+  ML-KEM-1024 dkcheck  mean 0.0019 ms  median 0.0018 ms  p99 0.0027 ms  alloc 544 B/op
+  ML-KEM-768  encaps   mean 0.0295 ms  median 0.0281 ms  p99 0.1199 ms  alloc 30239 B/op
+  ML-KEM-512  encaps   mean 0.0188 ms  median 0.0175 ms  p99 0.0230 ms  alloc 20677 B/op
+  ML-KEM-1024 encaps   mean 0.0431 ms  median 0.0428 ms  p99 0.1394 ms  alloc 42220 B/op
+  ML-KEM-512  decrypt  mean 0.0277 ms  median 0.0258 ms  p99 0.1195 ms  alloc 28872 B/op
+  ML-KEM-512  decaps   mean 0.0261 ms  median 0.0245 ms  p99 0.0338 ms  alloc 25984 B/op
+  ML-KEM-768  decaps   mean 0.0392 ms  median 0.0381 ms  p99 0.1308 ms  alloc 35992 B/op
+  ML-KEM-512  encrypt  mean 0.0204 ms  median 0.0192 ms  p99 0.0238 ms  alloc 24282 B/op
+  ML-KEM-768  dkcheck  mean 0.0014 ms  median 0.0014 ms  p99 0.0022 ms  alloc 544 B/op
+  ML-KEM-1024 encrypt  mean 0.0436 ms  median 0.0410 ms  p99 0.0554 ms  alloc 48647 B/op
+  ML-KEM-1024 decaps   mean 0.0556 ms  median 0.0525 ms  p99 0.0662 ms  alloc 49024 B/op
+  ML-KEM-768  encrypt  mean 0.0307 ms  median 0.0289 ms  p99 0.0355 ms  alloc 35179 B/op
+  ML-KEM-1024 decrypt  mean 0.0579 ms  median 0.0546 ms  p99 0.2215 ms  alloc 54440 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net11.0_run5.csv.gz
+[19:58:35] cool-down 20s
+[19:58:55] backend run 5/5 net9.0
+[net9.0] run 5: 18 blocks x (1000 warm-up + 10000 measured)
+  ML-KEM-768  keygen   mean 0.0304 ms  median 0.0272 ms  p99 0.0869 ms  alloc 26774 B/op
+  ML-KEM-512  dkcheck  mean 0.0010 ms  median 0.0010 ms  p99 0.0013 ms  alloc 544 B/op
+  ML-KEM-512  keygen   mean 0.0167 ms  median 0.0162 ms  p99 0.0440 ms  alloc 17822 B/op
+  ML-KEM-1024 keygen   mean 0.0420 ms  median 0.0415 ms  p99 0.0456 ms  alloc 38327 B/op
+  ML-KEM-768  decrypt  mean 0.0432 ms  median 0.0423 ms  p99 0.0463 ms  alloc 40032 B/op
+  ML-KEM-1024 dkcheck  mean 0.0019 ms  median 0.0019 ms  p99 0.0022 ms  alloc 544 B/op
+  ML-KEM-768  encaps   mean 0.0290 ms  median 0.0290 ms  p99 0.0312 ms  alloc 30281 B/op
+  ML-KEM-512  encaps   mean 0.0187 ms  median 0.0181 ms  p99 0.0200 ms  alloc 20729 B/op
+  ML-KEM-1024 encaps   mean 0.0425 ms  median 0.0418 ms  p99 0.0455 ms  alloc 42441 B/op
+  ML-KEM-512  decrypt  mean 0.0306 ms  median 0.0300 ms  p99 0.0515 ms  alloc 28936 B/op
+  ML-KEM-512  decaps   mean 0.0533 ms  median 0.0273 ms  p99 0.3840 ms  alloc 25864 B/op
+  ML-KEM-768  decaps   mean 0.0576 ms  median 0.0430 ms  p99 0.3191 ms  alloc 36256 B/op
+  ML-KEM-512  encrypt  mean 0.0236 ms  median 0.0228 ms  p99 0.0285 ms  alloc 24265 B/op
+  ML-KEM-768  dkcheck  mean 0.0017 ms  median 0.0016 ms  p99 0.0022 ms  alloc 544 B/op
+  ML-KEM-1024 encrypt  mean 0.0493 ms  median 0.0485 ms  p99 0.0597 ms  alloc 48689 B/op
+  ML-KEM-1024 decaps   mean 0.0565 ms  median 0.0570 ms  p99 0.0682 ms  alloc 48552 B/op
+  ML-KEM-768  encrypt  mean 0.0329 ms  median 0.0326 ms  p99 0.0405 ms  alloc 35441 B/op
+  ML-KEM-1024 decrypt  mean 0.0694 ms  median 0.0630 ms  p99 0.1884 ms  alloc 53960 B/op
+  wrote /Users/arianagashi/ML-KEM/results/raw/study-2026-12/backend/backend_net9.0_run5.csv.gz
+[19:59:03] cool-down 20s
+[19:59:27] e2e run 1/5 net9.0 level order: 768 1024 512 
+[19:59:39] cool-down 20s
+[20:00:02] e2e run 1/5 net10.0 level order: 768 1024 512 
+[20:00:12] cool-down 20s
+[20:00:33] e2e run 1/5 net11.0 level order: 768 1024 512 
+[20:00:43] cool-down 20s
+[20:01:04] e2e run 2/5 net10.0 level order: 1024 512 768 
+[20:01:11] cool-down 20s
+[20:01:32] e2e run 2/5 net11.0 level order: 1024 512 768 
+[20:01:40] cool-down 20s
+[20:02:00] e2e run 2/5 net9.0 level order: 1024 512 768 
+[20:02:07] cool-down 20s
+[20:02:27] e2e run 3/5 net11.0 level order: 768 1024 512 
+[20:02:35] cool-down 20s
+[20:02:56] e2e run 3/5 net9.0 level order: 768 1024 512 
+[20:03:02] cool-down 20s
+[20:03:23] e2e run 3/5 net10.0 level order: 768 1024 512 
+[20:03:30] cool-down 20s
+[20:03:51] e2e run 4/5 net9.0 level order: 768 1024 512 
+[20:03:59] cool-down 20s
+[20:04:19] e2e run 4/5 net10.0 level order: 768 1024 512 
+[20:04:29] cool-down 20s
+[20:04:50] e2e run 4/5 net11.0 level order: 768 1024 512 
+[20:05:00] cool-down 20s
+[20:05:21] e2e run 5/5 net10.0 level order: 768 512 1024 
+[20:05:29] cool-down 20s
+[20:05:50] e2e run 5/5 net11.0 level order: 768 512 1024 
+[20:05:58] cool-down 20s
+[20:06:18] e2e run 5/5 net9.0 level order: 768 512 1024 
+[20:06:24] cool-down 20s
+[20:06:45] load run 1/5 net9.0 ML-KEM-768 vus=500
+[20:08:08] cool-down 20s
+[20:08:29] load run 1/5 net9.0 ML-KEM-768 vus=100
+[20:09:53] cool-down 20s
+[20:10:13] load run 1/5 net9.0 ML-KEM-768 vus=1
+[20:11:37] cool-down 20s
+[20:11:58] load run 1/5 net9.0 ML-KEM-768 vus=50
+[20:13:21] cool-down 20s
+[20:13:42] load run 1/5 net9.0 ML-KEM-768 vus=10
+[20:15:05] cool-down 20s
+[20:15:26] load run 1/5 net9.0 ML-KEM-1024 vus=500
+[20:16:51] cool-down 20s
+[20:17:11] load run 1/5 net9.0 ML-KEM-1024 vus=100
+[20:18:34] cool-down 20s
+[20:18:55] load run 1/5 net9.0 ML-KEM-1024 vus=1
+[20:20:18] cool-down 20s
+[20:20:38] load run 1/5 net9.0 ML-KEM-1024 vus=50
+[20:22:02] cool-down 20s
+[20:22:22] load run 1/5 net9.0 ML-KEM-1024 vus=10
+[20:23:45] cool-down 20s
+[20:24:06] load run 1/5 net9.0 ML-KEM-512 vus=500
+[20:25:30] cool-down 20s
+[20:25:50] load run 1/5 net9.0 ML-KEM-512 vus=100
+[20:27:14] cool-down 20s
+[20:27:35] load run 1/5 net9.0 ML-KEM-512 vus=1
+[20:28:58] cool-down 20s
+[20:29:18] load run 1/5 net9.0 ML-KEM-512 vus=50
+[20:30:42] cool-down 20s
+[20:31:03] load run 1/5 net9.0 ML-KEM-512 vus=10
+[20:32:26] cool-down 20s
+[20:32:47] load run 1/5 net10.0 ML-KEM-768 vus=500
+[20:34:10] cool-down 20s
+[20:34:31] load run 1/5 net10.0 ML-KEM-768 vus=100
+[20:35:55] cool-down 20s
+[20:36:16] load run 1/5 net10.0 ML-KEM-768 vus=1
+[20:37:41] cool-down 20s
+[20:38:01] load run 1/5 net10.0 ML-KEM-768 vus=50
+[20:39:25] cool-down 20s
+[20:39:45] load run 1/5 net10.0 ML-KEM-768 vus=10
+[20:41:09] cool-down 20s
+[20:41:30] load run 1/5 net10.0 ML-KEM-1024 vus=500
+[20:42:54] cool-down 20s
+[20:43:15] load run 1/5 net10.0 ML-KEM-1024 vus=100
+[20:44:38] cool-down 20s
+[20:44:58] load run 1/5 net10.0 ML-KEM-1024 vus=1
+[20:46:22] cool-down 20s
+[20:46:42] load run 1/5 net10.0 ML-KEM-1024 vus=50
+[20:48:06] cool-down 20s
+[20:48:27] load run 1/5 net10.0 ML-KEM-1024 vus=10
+[20:49:50] cool-down 20s
+[20:50:11] load run 1/5 net10.0 ML-KEM-512 vus=500
+[20:51:36] cool-down 20s
+[20:51:57] load run 1/5 net10.0 ML-KEM-512 vus=100
+[20:53:21] cool-down 20s
+[20:53:42] load run 1/5 net10.0 ML-KEM-512 vus=1
+[20:55:05] cool-down 20s
+[20:55:25] load run 1/5 net10.0 ML-KEM-512 vus=50
+[20:56:49] cool-down 20s
+[20:57:10] load run 1/5 net10.0 ML-KEM-512 vus=10
+[20:58:33] cool-down 20s
+[20:58:53] load run 1/5 net11.0 ML-KEM-768 vus=500
+[21:00:17] cool-down 20s
+[21:00:38] load run 1/5 net11.0 ML-KEM-768 vus=100
+[21:02:02] cool-down 20s
+[21:02:22] load run 1/5 net11.0 ML-KEM-768 vus=1
+[21:03:46] cool-down 20s
+[21:04:06] load run 1/5 net11.0 ML-KEM-768 vus=50
+[21:05:30] cool-down 20s
+[21:05:50] load run 1/5 net11.0 ML-KEM-768 vus=10
+[21:07:14] cool-down 20s
+[21:07:34] load run 1/5 net11.0 ML-KEM-1024 vus=500
+[21:08:57] cool-down 20s
+[21:09:18] load run 1/5 net11.0 ML-KEM-1024 vus=100
+[21:10:41] cool-down 20s
+[21:11:02] load run 1/5 net11.0 ML-KEM-1024 vus=1
+[21:12:25] cool-down 20s
+[21:12:45] load run 1/5 net11.0 ML-KEM-1024 vus=50
+[21:14:10] cool-down 20s
+[21:14:30] load run 1/5 net11.0 ML-KEM-1024 vus=10
+[21:15:54] cool-down 20s
+[21:16:15] load run 1/5 net11.0 ML-KEM-512 vus=500
+[21:17:38] cool-down 20s
+[21:17:59] load run 1/5 net11.0 ML-KEM-512 vus=100
+[21:19:23] cool-down 20s
+[21:19:43] load run 1/5 net11.0 ML-KEM-512 vus=1
+[21:21:06] cool-down 20s
+[21:21:27] load run 1/5 net11.0 ML-KEM-512 vus=50
+[21:22:50] cool-down 20s
+[21:23:11] load run 1/5 net11.0 ML-KEM-512 vus=10
+[21:24:34] cool-down 20s
+[21:24:55] load run 2/5 net10.0 ML-KEM-1024 vus=500
+[21:26:19] cool-down 20s
+[21:26:39] load run 2/5 net10.0 ML-KEM-1024 vus=50
+[21:28:03] cool-down 20s
+[21:28:23] load run 2/5 net10.0 ML-KEM-1024 vus=10
+[21:29:46] cool-down 20s
+[21:30:07] load run 2/5 net10.0 ML-KEM-1024 vus=100
+[21:31:31] cool-down 20s
+[21:31:52] load run 2/5 net10.0 ML-KEM-1024 vus=1
+[21:33:15] cool-down 20s
+[21:33:36] load run 2/5 net10.0 ML-KEM-512 vus=500
+[21:35:00] cool-down 20s
+[21:35:20] load run 2/5 net10.0 ML-KEM-512 vus=50
+[21:36:44] cool-down 20s
+[21:37:05] load run 2/5 net10.0 ML-KEM-512 vus=10
+[21:38:28] cool-down 20s
+[21:38:49] load run 2/5 net10.0 ML-KEM-512 vus=100
+[21:40:12] cool-down 20s
+[21:40:33] load run 2/5 net10.0 ML-KEM-512 vus=1
+[21:41:55] cool-down 20s
+[21:42:16] load run 2/5 net10.0 ML-KEM-768 vus=500
+[21:43:39] cool-down 20s
+[21:44:00] load run 2/5 net10.0 ML-KEM-768 vus=50
+[21:45:24] cool-down 20s
+[21:45:44] load run 2/5 net10.0 ML-KEM-768 vus=10
+[21:47:08] cool-down 20s
+[21:47:28] load run 2/5 net10.0 ML-KEM-768 vus=100
+[21:48:52] cool-down 20s
+[21:49:12] load run 2/5 net10.0 ML-KEM-768 vus=1
+[21:50:35] cool-down 20s
+[21:50:56] load run 2/5 net11.0 ML-KEM-1024 vus=500
+[21:52:19] cool-down 20s
+[21:52:39] load run 2/5 net11.0 ML-KEM-1024 vus=50
+[21:54:02] cool-down 20s
+[21:54:23] load run 2/5 net11.0 ML-KEM-1024 vus=10
+[21:55:46] cool-down 20s
+[21:56:07] load run 2/5 net11.0 ML-KEM-1024 vus=100
+[21:57:30] cool-down 20s
+[21:57:51] load run 2/5 net11.0 ML-KEM-1024 vus=1
+[21:59:13] cool-down 20s
+[21:59:34] load run 2/5 net11.0 ML-KEM-512 vus=500
+[22:00:57] cool-down 20s
+[22:01:18] load run 2/5 net11.0 ML-KEM-512 vus=50
+[22:02:42] cool-down 20s
+[22:03:02] load run 2/5 net11.0 ML-KEM-512 vus=10
+[22:04:26] cool-down 20s
+[22:04:46] load run 2/5 net11.0 ML-KEM-512 vus=100
+[22:06:10] cool-down 20s
+[22:06:30] load run 2/5 net11.0 ML-KEM-512 vus=1
+[22:07:53] cool-down 20s
+[22:08:14] load run 2/5 net11.0 ML-KEM-768 vus=500
+[22:09:37] cool-down 20s
+[22:09:58] load run 2/5 net11.0 ML-KEM-768 vus=50
+[22:11:21] cool-down 20s
+[22:11:42] load run 2/5 net11.0 ML-KEM-768 vus=10
+[22:13:05] cool-down 20s
+[22:13:26] load run 2/5 net11.0 ML-KEM-768 vus=100
+[22:14:49] cool-down 20s
+[22:15:10] load run 2/5 net11.0 ML-KEM-768 vus=1
+[22:16:32] cool-down 20s
+[22:16:53] load run 2/5 net9.0 ML-KEM-1024 vus=500
+[22:18:16] cool-down 20s
+[22:18:37] load run 2/5 net9.0 ML-KEM-1024 vus=50
+[22:20:00] cool-down 20s
+[22:20:21] load run 2/5 net9.0 ML-KEM-1024 vus=10
+[22:21:44] cool-down 20s
+[22:22:04] load run 2/5 net9.0 ML-KEM-1024 vus=100
+[22:23:28] cool-down 20s
+[22:23:48] load run 2/5 net9.0 ML-KEM-1024 vus=1
+[22:25:11] cool-down 20s
+[22:25:31] load run 2/5 net9.0 ML-KEM-512 vus=500
+[22:26:55] cool-down 20s
+[22:27:16] load run 2/5 net9.0 ML-KEM-512 vus=50
+[22:28:39] cool-down 20s
+[22:29:00] load run 2/5 net9.0 ML-KEM-512 vus=10
+[22:30:23] cool-down 20s
+[22:30:44] load run 2/5 net9.0 ML-KEM-512 vus=100
+[22:32:07] cool-down 20s
+[22:32:28] load run 2/5 net9.0 ML-KEM-512 vus=1
+[22:33:51] cool-down 20s
+[22:34:11] load run 2/5 net9.0 ML-KEM-768 vus=500
+[22:35:35] cool-down 20s
+[22:35:55] load run 2/5 net9.0 ML-KEM-768 vus=50
+[22:37:19] cool-down 20s
+[22:37:39] load run 2/5 net9.0 ML-KEM-768 vus=10
+[22:39:03] cool-down 20s
+[22:39:23] load run 2/5 net9.0 ML-KEM-768 vus=100
+[22:40:47] cool-down 20s
+[22:41:07] load run 2/5 net9.0 ML-KEM-768 vus=1
+[22:42:30] cool-down 20s
+[22:42:51] load run 3/5 net11.0 ML-KEM-768 vus=500
+[22:44:14] cool-down 20s
+[22:44:35] load run 3/5 net11.0 ML-KEM-768 vus=10
+[22:45:58] cool-down 20s
+[22:46:18] load run 3/5 net11.0 ML-KEM-768 vus=50
+[22:47:42] cool-down 20s
+[22:48:03] load run 3/5 net11.0 ML-KEM-768 vus=1
+[22:49:25] cool-down 20s
+[22:49:46] load run 3/5 net11.0 ML-KEM-768 vus=100
+[22:51:09] cool-down 20s
+[22:51:30] load run 3/5 net11.0 ML-KEM-1024 vus=500
+[22:52:53] cool-down 20s
+[22:53:14] load run 3/5 net11.0 ML-KEM-1024 vus=10
+[22:54:37] cool-down 20s
+[22:54:57] load run 3/5 net11.0 ML-KEM-1024 vus=50
+[22:56:21] cool-down 20s
+[22:56:41] load run 3/5 net11.0 ML-KEM-1024 vus=1
+[22:58:04] cool-down 20s
+[22:58:24] load run 3/5 net11.0 ML-KEM-1024 vus=100
+[22:59:48] cool-down 20s
+[23:00:08] load run 3/5 net11.0 ML-KEM-512 vus=500
+[23:01:32] cool-down 20s
+[23:01:52] load run 3/5 net11.0 ML-KEM-512 vus=10
+[23:03:16] cool-down 20s
+[23:03:36] load run 3/5 net11.0 ML-KEM-512 vus=50
+[23:05:00] cool-down 20s
+[23:05:21] load run 3/5 net11.0 ML-KEM-512 vus=1
+[23:06:43] cool-down 20s
+[23:07:04] load run 3/5 net11.0 ML-KEM-512 vus=100
+[23:08:27] cool-down 20s
+[23:08:48] load run 3/5 net9.0 ML-KEM-768 vus=500
+[23:10:11] cool-down 20s
+[23:10:32] load run 3/5 net9.0 ML-KEM-768 vus=10
+[23:11:55] cool-down 20s
+[23:12:16] load run 3/5 net9.0 ML-KEM-768 vus=50
+[23:13:39] cool-down 20s
+[23:14:00] load run 3/5 net9.0 ML-KEM-768 vus=1
+[23:15:22] cool-down 20s
+[23:15:43] load run 3/5 net9.0 ML-KEM-768 vus=100
+[23:17:07] cool-down 20s
+[23:17:27] load run 3/5 net9.0 ML-KEM-1024 vus=500
+[23:18:50] cool-down 20s
+[23:19:11] load run 3/5 net9.0 ML-KEM-1024 vus=10
+[23:20:34] cool-down 20s
+[23:20:55] load run 3/5 net9.0 ML-KEM-1024 vus=50
+[23:22:18] cool-down 20s
+[23:22:39] load run 3/5 net9.0 ML-KEM-1024 vus=1
+[23:24:01] cool-down 20s
+[23:24:22] load run 3/5 net9.0 ML-KEM-1024 vus=100
+[23:25:45] cool-down 20s
+[23:26:06] load run 3/5 net9.0 ML-KEM-512 vus=500
+[23:27:29] cool-down 20s
+[23:27:50] load run 3/5 net9.0 ML-KEM-512 vus=10
+[23:29:13] cool-down 20s
+[23:29:34] load run 3/5 net9.0 ML-KEM-512 vus=50
+[23:30:58] cool-down 20s
+[23:31:18] load run 3/5 net9.0 ML-KEM-512 vus=1
+[23:32:41] cool-down 20s
+[23:33:02] load run 3/5 net9.0 ML-KEM-512 vus=100
+[23:34:25] cool-down 20s
+[23:34:46] load run 3/5 net10.0 ML-KEM-768 vus=500
+[23:36:09] cool-down 20s
+[23:36:30] load run 3/5 net10.0 ML-KEM-768 vus=10
+[23:37:53] cool-down 20s
+[23:38:14] load run 3/5 net10.0 ML-KEM-768 vus=50
+[23:39:38] cool-down 20s
+[23:39:58] load run 3/5 net10.0 ML-KEM-768 vus=1
+[23:41:21] cool-down 20s
+[23:41:41] load run 3/5 net10.0 ML-KEM-768 vus=100
+[23:43:05] cool-down 20s
+[23:43:26] load run 3/5 net10.0 ML-KEM-1024 vus=500
+[23:44:49] cool-down 20s
+[23:45:09] load run 3/5 net10.0 ML-KEM-1024 vus=10
+[23:46:32] cool-down 20s
+[23:46:53] load run 3/5 net10.0 ML-KEM-1024 vus=50
+[23:48:16] cool-down 20s
+[23:48:37] load run 3/5 net10.0 ML-KEM-1024 vus=1
+[23:49:59] cool-down 20s
+[23:50:20] load run 3/5 net10.0 ML-KEM-1024 vus=100
+[23:51:43] cool-down 20s
+[23:52:04] load run 3/5 net10.0 ML-KEM-512 vus=500
+[23:53:28] cool-down 20s
+[23:53:48] load run 3/5 net10.0 ML-KEM-512 vus=10
+[23:55:12] cool-down 20s
+[23:55:32] load run 3/5 net10.0 ML-KEM-512 vus=50
+[23:56:56] cool-down 20s
+[23:57:17] load run 3/5 net10.0 ML-KEM-512 vus=1
+[23:58:39] cool-down 20s
+[23:59:00] load run 3/5 net10.0 ML-KEM-512 vus=100
+[00:00:23] cool-down 20s
+[00:00:44] load run 4/5 net9.0 ML-KEM-768 vus=10
+[00:02:07] cool-down 20s
+[00:02:28] load run 4/5 net9.0 ML-KEM-768 vus=500
+[00:03:51] cool-down 20s
+[00:04:12] load run 4/5 net9.0 ML-KEM-768 vus=100
+[00:05:35] cool-down 20s
+[00:05:56] load run 4/5 net9.0 ML-KEM-768 vus=50
+[00:07:20] cool-down 20s
+[00:07:40] load run 4/5 net9.0 ML-KEM-768 vus=1
+[00:09:03] cool-down 20s
+[00:09:23] load run 4/5 net9.0 ML-KEM-1024 vus=10
+[00:10:46] cool-down 20s
+[00:11:07] load run 4/5 net9.0 ML-KEM-1024 vus=500
+[00:12:30] cool-down 20s
+[00:12:51] load run 4/5 net9.0 ML-KEM-1024 vus=100
+[00:14:14] cool-down 20s
+[00:14:35] load run 4/5 net9.0 ML-KEM-1024 vus=50
+[00:15:58] cool-down 20s
+[00:16:19] load run 4/5 net9.0 ML-KEM-1024 vus=1
+[00:17:41] cool-down 20s
+[00:18:02] load run 4/5 net9.0 ML-KEM-512 vus=10
+[00:19:25] cool-down 20s
+[00:19:46] load run 4/5 net9.0 ML-KEM-512 vus=500
+[00:21:09] cool-down 20s
+[00:21:30] load run 4/5 net9.0 ML-KEM-512 vus=100
+[00:22:54] cool-down 20s
+[00:23:14] load run 4/5 net9.0 ML-KEM-512 vus=50
+[00:24:38] cool-down 20s
+[00:24:59] load run 4/5 net9.0 ML-KEM-512 vus=1
+[00:26:21] cool-down 20s
+[00:26:42] load run 4/5 net10.0 ML-KEM-768 vus=10
+[00:28:05] cool-down 20s
+[00:28:26] load run 4/5 net10.0 ML-KEM-768 vus=500
+[00:29:49] cool-down 20s
+[00:30:10] load run 4/5 net10.0 ML-KEM-768 vus=100
+[00:31:33] cool-down 20s
+[00:31:54] load run 4/5 net10.0 ML-KEM-768 vus=50
+[00:33:17] cool-down 20s
+[00:33:38] load run 4/5 net10.0 ML-KEM-768 vus=1
+[00:35:01] cool-down 20s
+[00:35:21] load run 4/5 net10.0 ML-KEM-1024 vus=10
+[00:36:44] cool-down 20s
+[00:37:05] load run 4/5 net10.0 ML-KEM-1024 vus=500
+[00:38:28] cool-down 20s
+[00:38:49] load run 4/5 net10.0 ML-KEM-1024 vus=100
+[00:40:12] cool-down 20s
+[00:40:33] load run 4/5 net10.0 ML-KEM-1024 vus=50
+[00:41:56] cool-down 20s
+[00:42:17] load run 4/5 net10.0 ML-KEM-1024 vus=1
+[00:43:39] cool-down 20s
+[00:44:00] load run 4/5 net10.0 ML-KEM-512 vus=10
+[00:45:23] cool-down 20s
+[00:45:44] load run 4/5 net10.0 ML-KEM-512 vus=500
+[00:47:07] cool-down 20s
+[00:47:28] load run 4/5 net10.0 ML-KEM-512 vus=100
+[00:48:51] cool-down 20s
+[00:49:12] load run 4/5 net10.0 ML-KEM-512 vus=50
+[00:50:36] cool-down 20s
+[00:50:56] load run 4/5 net10.0 ML-KEM-512 vus=1
+[00:52:19] cool-down 20s
+[00:52:40] load run 4/5 net11.0 ML-KEM-768 vus=10
+[00:54:03] cool-down 20s
+[00:54:24] load run 4/5 net11.0 ML-KEM-768 vus=500
+[00:55:47] cool-down 20s
+[00:56:08] load run 4/5 net11.0 ML-KEM-768 vus=100
+[00:57:31] cool-down 20s
+[00:57:52] load run 4/5 net11.0 ML-KEM-768 vus=50
+[00:59:15] cool-down 20s
+[00:59:36] load run 4/5 net11.0 ML-KEM-768 vus=1
+[01:00:58] cool-down 20s
+[01:01:19] load run 4/5 net11.0 ML-KEM-1024 vus=10
+[01:02:42] cool-down 20s
+[01:03:03] load run 4/5 net11.0 ML-KEM-1024 vus=500
+[01:04:26] cool-down 20s
+[01:04:46] load run 4/5 net11.0 ML-KEM-1024 vus=100
+[01:06:10] cool-down 20s
+[01:06:30] load run 4/5 net11.0 ML-KEM-1024 vus=50
+[01:07:53] cool-down 20s
+[01:08:14] load run 4/5 net11.0 ML-KEM-1024 vus=1
+[01:09:37] cool-down 20s
+[01:09:57] load run 4/5 net11.0 ML-KEM-512 vus=10
+[01:11:20] cool-down 20s
+[01:11:41] load run 4/5 net11.0 ML-KEM-512 vus=500
+[01:13:05] cool-down 20s
+[01:13:25] load run 4/5 net11.0 ML-KEM-512 vus=100
+[01:14:49] cool-down 20s
+[01:15:09] load run 4/5 net11.0 ML-KEM-512 vus=50
+[01:16:33] cool-down 20s
+[01:16:54] load run 4/5 net11.0 ML-KEM-512 vus=1
+[01:18:16] cool-down 20s
+[01:18:37] load run 5/5 net10.0 ML-KEM-768 vus=50
+[01:20:00] cool-down 20s
+[01:20:21] load run 5/5 net10.0 ML-KEM-768 vus=500
+[01:21:44] cool-down 20s
+[01:22:05] load run 5/5 net10.0 ML-KEM-768 vus=100
+[01:23:29] cool-down 20s
+[01:23:49] load run 5/5 net10.0 ML-KEM-768 vus=10
+[01:25:12] cool-down 20s
+[01:25:33] load run 5/5 net10.0 ML-KEM-768 vus=1
+[01:26:56] cool-down 20s
+[01:27:16] load run 5/5 net10.0 ML-KEM-512 vus=50
+[01:28:40] cool-down 20s
+[01:29:01] load run 5/5 net10.0 ML-KEM-512 vus=500
+[01:30:24] cool-down 20s
+[01:30:45] load run 5/5 net10.0 ML-KEM-512 vus=100
+[01:32:08] cool-down 20s
+[01:32:29] load run 5/5 net10.0 ML-KEM-512 vus=10
+[01:33:52] cool-down 20s
+[01:34:13] load run 5/5 net10.0 ML-KEM-512 vus=1
+[01:35:36] cool-down 20s
+[01:35:56] load run 5/5 net10.0 ML-KEM-1024 vus=50
+[01:37:19] cool-down 20s
+[01:37:40] load run 5/5 net10.0 ML-KEM-1024 vus=500
+[01:39:03] cool-down 20s
+[01:39:24] load run 5/5 net10.0 ML-KEM-1024 vus=100
+[01:40:47] cool-down 20s
+[01:41:08] load run 5/5 net10.0 ML-KEM-1024 vus=10
+[01:42:31] cool-down 20s
+[01:42:52] load run 5/5 net10.0 ML-KEM-1024 vus=1
+[01:44:14] cool-down 20s
+[01:44:35] load run 5/5 net11.0 ML-KEM-768 vus=50
+[01:45:58] cool-down 20s
+[01:46:19] load run 5/5 net11.0 ML-KEM-768 vus=500
+[01:47:42] cool-down 20s
+[01:48:03] load run 5/5 net11.0 ML-KEM-768 vus=100
+[01:49:26] cool-down 20s
+[01:49:47] load run 5/5 net11.0 ML-KEM-768 vus=10
+[01:51:10] cool-down 20s
+[01:51:31] load run 5/5 net11.0 ML-KEM-768 vus=1
+[01:52:53] cool-down 20s
+[01:53:14] load run 5/5 net11.0 ML-KEM-512 vus=50
+[01:54:37] cool-down 20s
+[01:54:58] load run 5/5 net11.0 ML-KEM-512 vus=500
+[01:56:21] cool-down 20s
+[01:56:42] load run 5/5 net11.0 ML-KEM-512 vus=100
+[01:58:07] cool-down 20s
+[01:58:28] load run 5/5 net11.0 ML-KEM-512 vus=10
+[01:59:51] cool-down 20s
+[02:00:11] load run 5/5 net11.0 ML-KEM-512 vus=1
+[02:01:34] cool-down 20s
+[02:01:55] load run 5/5 net11.0 ML-KEM-1024 vus=50
+[02:03:18] cool-down 20s
+[02:03:39] load run 5/5 net11.0 ML-KEM-1024 vus=500
+[02:05:02] cool-down 20s
+[02:05:23] load run 5/5 net11.0 ML-KEM-1024 vus=100
+[02:06:46] cool-down 20s
+[02:07:07] load run 5/5 net11.0 ML-KEM-1024 vus=10
+[02:08:30] cool-down 20s
+[02:08:50] load run 5/5 net11.0 ML-KEM-1024 vus=1
+[02:10:13] cool-down 20s
+[02:10:33] load run 5/5 net9.0 ML-KEM-768 vus=50
+[02:11:57] cool-down 20s
+[02:12:18] load run 5/5 net9.0 ML-KEM-768 vus=500
+[02:13:41] cool-down 20s
+[02:14:02] load run 5/5 net9.0 ML-KEM-768 vus=100
+[02:15:25] cool-down 20s
+[02:15:46] load run 5/5 net9.0 ML-KEM-768 vus=10
+[02:17:09] cool-down 20s
+[02:17:30] load run 5/5 net9.0 ML-KEM-768 vus=1
+[02:18:52] cool-down 20s
+[02:19:13] load run 5/5 net9.0 ML-KEM-512 vus=50
+[02:20:36] cool-down 20s
+[02:20:57] load run 5/5 net9.0 ML-KEM-512 vus=500
+[02:22:21] cool-down 20s
+[02:22:41] load run 5/5 net9.0 ML-KEM-512 vus=100
+[02:24:05] cool-down 20s
+[02:24:25] load run 5/5 net9.0 ML-KEM-512 vus=10
+[02:25:49] cool-down 20s
+[02:26:09] load run 5/5 net9.0 ML-KEM-512 vus=1
+[02:27:32] cool-down 20s
+[02:27:53] load run 5/5 net9.0 ML-KEM-1024 vus=50
+[02:29:16] cool-down 20s
+[02:29:37] load run 5/5 net9.0 ML-KEM-1024 vus=500
+[02:31:00] cool-down 20s
+[02:31:20] load run 5/5 net9.0 ML-KEM-1024 vus=100
+[02:32:44] cool-down 20s
+[02:33:04] load run 5/5 net9.0 ML-KEM-1024 vus=10
+[02:34:27] cool-down 20s
+[02:34:48] load run 5/5 net9.0 ML-KEM-1024 vus=1
+[02:36:10] cool-down 20s
+[02:36:30] done: /Users/arianagashi/ML-KEM/results/raw/study-2026-12

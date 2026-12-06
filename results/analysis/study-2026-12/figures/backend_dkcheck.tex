@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{axis}[ybar, bar width=5pt, width=\columnwidth, height=5.2cm, title={Backend dkcheck (median, 95\% CI)}, ylabel={Time ($\mu$s)}, symbolic x coords={ML-KEM-512,ML-KEM-768,ML-KEM-1024}, xtick=data, ymin=0, x tick label style={rotate=30, anchor=east, font=\scriptsize}, tick label style={font=\scriptsize}, legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=-1}, enlarge x limits=0.08, grid=major, grid style={gray!25}, label style={font=\small}, title style={font=\small, yshift=12pt}]
+\addplot+[error bars/.cd, y dir=both, y explicit] coordinates {(ML-KEM-512,1.1998) +- (0,0.470603) (ML-KEM-768,1.4666) +- (0,0.112316) (ML-KEM-1024,1.8836) +- (0,0.0562228)};
+\addlegendentry{net9.0}
+\addplot+[error bars/.cd, y dir=both, y explicit] coordinates {(ML-KEM-512,1.217) +- (0,0.574237) (ML-KEM-768,1.45) +- (0,0.0676166) (ML-KEM-1024,1.9002) +- (0,0.0861522)};
+\addlegendentry{net10.0}
+\addplot+[error bars/.cd, y dir=both, y explicit] coordinates {(ML-KEM-512,1.2002) +- (0,0.584719) (ML-KEM-768,1.4168) +- (0,0.0633638) (ML-KEM-1024,1.8582) +- (0,0.0782711)};
+\addlegendentry{net11.0}
+\end{axis}
+\end{tikzpicture}

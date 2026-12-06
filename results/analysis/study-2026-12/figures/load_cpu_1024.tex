@@ -1,0 +1,31 @@
+\begin{tikzpicture}
+\begin{axis}[title={Server process CPU, ML-KEM-1024}, xlabel={Concurrent clients (VUs)}, ylabel={CPU (\% of all cores)}, width=\columnwidth, height=5.2cm, grid=major, grid style={gray!25}, legend pos=north west, legend style={font=\scriptsize}, tick label style={font=\scriptsize}, label style={font=\small}, title style={font=\small}, xmode=log, xtick={1,10,50,100,500}, xticklabels={1,10,50,100,500}]
+\addplot+[mark size=1.5pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=y, y error=e] {
+x y e
+1 39.2143 2.79591
+10 52.1487 0.350426
+50 55.1092 1.36647
+100 51.7775 4.30466
+500 49.0692 1.25534
+};
+\addlegendentry{net9.0}
+\addplot+[mark size=1.5pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=y, y error=e] {
+x y e
+1 20.9265 0.292469
+10 51.3381 1.06805
+50 54.0388 1.39679
+100 52.3397 1.26682
+500 47.5213 1.02049
+};
+\addlegendentry{net10.0}
+\addplot+[mark size=1.5pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=y, y error=e] {
+x y e
+1 20.3299 0.346719
+10 57.7645 0.501278
+50 55.325 0.0795418
+100 53.6271 0.25403
+500 47.7834 0.986728
+};
+\addlegendentry{net11.0}
+\end{axis}
+\end{tikzpicture}
