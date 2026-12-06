@@ -93,7 +93,7 @@ by ≥ 5 %. Statistical significance is reported separately; both must be stated
 | Angular Benchmark tab (browser replication), `serve` command, browser analysis | done |
 | Full automated run `study-2026-12` (backend, k6 E2E, load), 2026-12-02/03 | done; backend + load valid |
 | k6 sequential E2E rerun with pre-warm (decision 14), 2026-12-04 16:40–16:49; first E2E data in `superseded/e2e-v1/` | done; 45/45 blocks stable (fifth-to-fifth spread median 0.5 %, max 10.8 %) |
-| Browser replication runs (manual, Chrome) | pending |
+| Browser replication runs (manual, Chrome 158), 2026-12-06 19:06–19:55, one server per session | done; 15/15 sessions, 225,000 requests, 0 errors |
 | Literature review (31 verified references, gap analysis): `docs/literature-review.md`, `paper/references.bib` | done |
 | Extended paper `paper/main.tex` (IEEEtran): RQ1, RQ3, RQ4, methodology, related work, threats drafted from data; E2E/browser sections marked PENDING | draft; not yet compiled (no TeX installed) |
 
@@ -134,3 +134,10 @@ by ≥ 5 %. Statistical significance is reported separately; both must be stated
     (all medians 0.600 ms) → browser medians are quantized; means over 5,000 requests are used. Session links now prefill
     the form (`?tab=benchmark&runtime=…&run=…&levels=…`), one server process per session, and every session's files are
     checked against the runtime of the server that was actually running before they are filed.
+18. **"Disturbed session" rule introduced and withdrawn (2026-12-06).** After browser session 2 (net10.0) showed server
+    totals 2.6–5× the k6 values, a rule "> 2× k6 = disturbed, archive and repeat" was set. Session 3 (net11.0) also
+    failed it with no user activity. A paced-k6 diagnostic (`results/raw/study-2026-12/diagnostics/paced-k6/`) showed
+    that 0.6 ms idle gaps between requests slow server-side work 2.6–4× on every runtime (power management / wake-up),
+    so the rule measured a real effect, not disturbance. The rule was withdrawn, session 2 restored unchanged, and all
+    15 sessions are analysed. Finding: at browser pace .NET 10/11 are +56–109 % (mean) slower than .NET 9; mechanism not
+    isolated (stated as hypothesis in the paper).

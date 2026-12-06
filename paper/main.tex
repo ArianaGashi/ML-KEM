@@ -43,9 +43,12 @@ that of .NET~10. Under a closed-model load of 1--500 clients (73 million request
 50 clients (up to 42.1k/37.8k/29.4k requests/s for ML-KEM-512/768/1024) and .NET~11 reaches 6--9\% lower peaks. Using
 per-request W3C Server-Timing, encapsulation accounts for 23--42\% of mean latency for a single headless client but
 only 0.7--1.0\% at 500 clients, where queueing dominates; the earlier ``below 3\%'' result therefore depends on the client
-and the load. Sequentially, the headless client observed mean end-to-end latencies of 0.087--0.134~ms, an order of
-magnitude below the earlier browser-based figures, with the client, loopback and TLS path as the largest component.
-\pending{browser replication}. We also report that Bouncy Castle 2.6.2 omits the
+and the load. Sequentially, a headless client observed mean end-to-end latencies of 0.087--0.134~ms. With the original
+browser-based method (Angular in Chrome), mean latency was 0.60--0.65~ms on .NET~9 but 0.94--1.35~ms on .NET~10 and 11
+(+56\% to +109\% in the mean), and encapsulation took 4.1--8.0\% (.NET~9) and 9.8--16.5\% (.NET~10/11) of request time, so the
+earlier ``below 3\%'' result was not reproduced with either client. At the browser's request rate, idle gaps between
+requests slowed even the server-side computation, which shows that the request rate is itself a performance factor on
+this platform. We also report that Bouncy Castle 2.6.2 omits the
 FIPS~203 decapsulation-key hash check, and that tiered JIT compilation can keep a continuous sequential request stream on
 unoptimized code, which affects how such services should be benchmarked.
 \end{abstract}
@@ -87,8 +90,10 @@ ACVP vectors~\cite{acvpserver}, a FIPS~203 \S7.3 input check that the library om
 decomposition via W3C Server-Timing~\cite{w3cservertiming};
 (ii)~a replicated measurement campaign (process-level replication, 95\% confidence intervals, effect sizes, multiplicity
 correction) of backend operations, sequential end-to-end requests and concurrent load from 1 to 500 clients;
-(iii)~evidence that runtime upgrades change tail latency and memory behavior more than median speed;
-(iv)~a methodological observation on tiered JIT compilation and sequential benchmarks; and
+(iii)~evidence that runtime upgrades change tail latency, memory behavior and light-load latency more than median
+speed under load;
+(iv)~two methodological observations: tiered JIT compilation can keep a sequential benchmark on unoptimized code, and
+the request rate itself changes per-request cost on this platform; and
 (v)~all code, raw data and analysis scripts for reproduction.
 
 %=====================================================================================================================
@@ -209,9 +214,14 @@ client-side duration and its Server-Timing values are stored. During analysis of
 tiered compilation had not installed optimized code for part of the measurement (Section~\ref{sec:jit}); the server now
 receives three rounds of unrecorded 1{,}000-request bursts per parameter set in separate client processes and a 5~s idle
 period before measurement, and the parameter-set order is rotated across runs. The browser replication uses the same
-procedure in Chrome. All 45 sequential blocks of the repeated campaign were stable from their first to their last
+procedure in Chrome~158: each of the 15 sessions (3 runtimes $\times$ 5 runs) used a fresh server process, the level
+order rotated with the run, and the session parameters were passed in the page URL so that the recorded runtime label
+matched the server that was started. Chrome reports \texttt{performance.now()} with 0.1~ms resolution in this setting, so
+per-request browser times are quantized; we therefore report means over 5{,}000 requests and treat browser medians as
+coarse. All 45 sequential blocks of the repeated campaign were stable from their first to their last
 request: the median encapsulation time of the five fifths of a block differed by a median of 0.5\% (at most 10.8\%),
-compared with 6--7$\times$ before the change. \pending{browser replication runs}.
+compared with 6--7$\times$ before the change. A first browser series in which all sessions were accidentally served by
+a single .NET~9 process was kept as a pilot and is not analysed.
 
 \subsection{Concurrent workload}
 Closed-model load with 1, 10, 50, 100 and 500 virtual users (VUs), each sending \texttt{POST encrypt} requests without
@@ -273,7 +283,7 @@ between the studies, and the earlier values are single published runs that we ca
 interpret per-parameter-set ratios or attribute differences to the instruction set
 architecture~\cite{rios2026}. The repository includes instructions to repeat the full campaign on Windows x86-64.
 
-\subsection{Sequential end-to-end latency}
+\subsection{Sequential end-to-end latency}\label{sec:e2e}
 \input{\resdir/tables/e2e.tex}
 \input{\resdir/tables/e2e_decomposition.tex}
 
@@ -292,7 +302,31 @@ difference; this is consistent with more frequent collections interrupting reque
 
 The original study reported 2.39--2.92~ms for the Angular client in Chrome on Windows~\cite{kurtaliqi2026}. The headless
 client is 22--28$\times$ faster on our platform, which shows that the client stack, not the server, determines most of
-the sequential end-to-end latency. \pending{browser replication on the M4 for a like-for-like client comparison}.
+the sequential end-to-end latency.
+
+\input{\resdir/tables/browser.tex}
+\input{\resdir/tables/browser_decomposition.tex}
+
+\textbf{Browser replication.} With Angular in Chrome, the original client, the 15 sessions served 225{,}000 measured
+requests without errors (Table~\ref{tab:browser}). On .NET~9, mean latency was 0.604, 0.618 and 0.646~ms for ML-KEM-512,
+-768 and -1024, i.e.\ 4.0--4.6$\times$ lower than the 2.39--2.92~ms reported for the original Windows
+platform~\cite{kurtaliqi2026} (a platform-level observation). On .NET~10 and 11 it was 0.94--1.35~ms. Relative to .NET~9,
+mean latency was higher by 56--57\% (ML-KEM-512) and 68--74\% (ML-KEM-768) for the two newer runtimes, and by 98\%
+(.NET~11) and 109\% (.NET~10, where one run with a mean of 2.28~ms widens the CI) for ML-KEM-1024; all but the last are significant after Holm
+correction, and .NET~10 and 11 did not differ from each other. The decomposition (Table~\ref{tab:browser-decomp}) shows
+that the difference arises both inside the measured server pipeline (server total 46--76\us{} on .NET~9 versus
+154--298\us{} on .NET~10/11, encapsulation 25--52\us{} versus 93--212\us) and outside it, in the client, TLS and
+HTTP/2 path (0.56--0.57~ms versus 0.78--1.10~ms).
+
+Per session, these server-side totals were 3.1--5.5$\times$ the k6 values of the same runtime and parameter set,
+whereas .NET~9 stayed at 1.2--1.4$\times$.
+Browser requests arrive with idle gaps of about half a millisecond, while k6 sends them back to back. A diagnostic with
+k6 and an artificial 0.6~ms pause between requests (ML-KEM-768, fresh server, pre-warmed) raised the median server-side
+total from 41--43\us{} to 112--114\us{} on .NET~9, 152--176\us{} on .NET~10 and 154--169\us{} on .NET~11; even the
+purely computational encapsulation became 2.6--3.7$\times$ slower. Idle gaps therefore slow request processing on
+every runtime on this platform, and more so on .NET~10 and 11. The mechanism was not isolated; the observations are
+consistent with power management lowering core performance between requests together with differences in how the
+runtimes' thread pools or I/O loops wait for work, but neither was measured directly.
 
 \subsection{RQ3: Concurrent workloads}\label{sec:rq3}
 \input{\resdir/tables/paper_load.tex}
@@ -332,7 +366,10 @@ competes for cores and caches, but queueing grows much faster (mean latency 11.6
 is therefore a minor contributor only when other delays dominate: a slow client, as in the original browser-based
 measurement where mean latency was about 2.4--2.9~ms~\cite{kurtaliqi2026}, or queueing under heavy load. For a fast client
 at low load it is a substantial part of the request; the sequential campaign confirms this with shares of 23.5--41.5\%
-(Table~\ref{tab:e2e}). \pending{browser client share from the replication}.
+(Table~\ref{tab:e2e}). With the browser client the share was 4.1--8.0\% on .NET~9 and 9.8--16.5\% on .NET~10 and 11
+(Table~\ref{tab:browser}): smaller than with the headless client, because the browser adds about half a millisecond
+per request, but above 3\% for every runtime and parameter set. The faster M4 platform shortens the non-cryptographic
+part of the request more than the cryptographic part, which raises the share relative to the original measurement.
 
 \begin{figure*}[!t]
 \centering
@@ -361,15 +398,21 @@ by checking that per-block times are stable~\cite{barrett2017warmup}.
 %=====================================================================================================================
 \section{Discussion}
 %=====================================================================================================================
-\textbf{Runtime upgrades.} For this workload, moving from .NET~9 to .NET~10 changed nothing measurable, and moving to
-.NET~11 traded slightly faster median service calls and a smaller memory footprint for more frequent garbage
-collection, higher tail latency and lower peak throughput. A runtime upgrade should therefore be evaluated on tail
-latency, GC behavior and throughput, not only on median speed, and the GC configuration should be reviewed for
-latency-sensitive services.
+\textbf{Runtime upgrades.} The effect of a runtime upgrade depended on the operating point. In tight loops and under
+continuous load, .NET~9 and .NET~10 were indistinguishable, and .NET~11 traded slightly faster median service calls and a
+smaller memory footprint for more frequent garbage collection, higher tail latency and 6--9\% lower peak throughput. At
+the light, gap-separated request rate of a single browser, however, .NET~10 and 11 needed 56--109\% more time per
+request than .NET~9. A runtime upgrade should therefore be evaluated at the request rates the service actually sees,
+including light load, and on tail latency, GC behavior and throughput, not only on median speed under load.
 
 \textbf{Platform.} Because the implementation is scalar managed code, ML-KEM on ARM64 needs no platform-specific
 optimization to be fast; even the full ML-KEM-1024 decryption call completes in at most about 61\us. This complements
 results for native code, where SIMD implementation effort dominates~\cite{becker2022neon}.
+
+\textbf{Request rate.} Per-request cost was not a property of the code alone: idle gaps between requests made even
+the pure computation 2.6--3.7$\times$ slower on every runtime. Benchmarks that send requests back to back, including our
+k6 measurements, therefore describe a busy server; a lightly loaded service on the same hardware is slower per request.
+This matters for statements about absolute latency and about the cryptographic share.
 
 \textbf{Share of latency.} Our results agree with Lingala et al.~\cite{lingala2026s3} that ML-KEM's cost is
 unremarkable in most operating points, but the per-request decomposition shows why: under load, queueing grows faster
@@ -389,10 +432,13 @@ saturation figures describe the combined system. macOS schedules threads across 
 affinity cannot be pinned, which adds variance. One backend process (.NET~9, run~5) coincided with background system
 activity; its medians changed little (e.g.\ 27.3 vs.\ about 25.5\us{} for ML-KEM-512 decapsulation) but its means and
 P99 rose; it was retained as planned, and medians are the primary statistic. Five runs per configuration limit
-statistical power; confidence intervals are reported throughout for this reason.
+statistical power; confidence intervals are reported throughout for this reason. Power management could not be
+controlled without administrator rights, and the browser results depend on it (Section~\ref{sec:e2e}). One browser
+session (.NET~10, run~1) was markedly slower than the other four for ML-KEM-1024; it was retained.
 
 \textbf{Construct.} The headless client measures a fast, minimal client stack; the browser replication represents the
-original method. Loopback networking excludes real network latency, and TLS~1.2 (macOS) differs from the TLS~1.3 likely
+original method, with one browser version (Chrome~158) and a timer resolution of 0.1~ms, which makes browser medians
+coarse. Loopback networking excludes real network latency, and TLS~1.2 (macOS) differs from the TLS~1.3 likely
 negotiated on the original Windows platform. The \S7.3 check adds 3.3--4.9\% to decapsulation, which must be considered
 when comparing with implementations that omit it.
 
@@ -405,11 +451,14 @@ platform-level observation, not a controlled experiment. Energy consumption was 
 %=====================================================================================================================
 A pure managed ML-KEM implementation in an unchanged .NET web application runs every operation in tens of
 microseconds on Apple Silicon under .NET~9, 10 and 11 and sustains tens of thousands of requests per second without
-errors. Runtime evolution barely moves median performance; .NET~11 lowers memory use but increases garbage collection
-frequency, tail latency and peak-throughput cost. The cryptographic share of request time is not a fixed property: it
-is large for a fast client at low load and negligible under heavy load. Future work: the platform ML-KEM API on Linux
+errors. Under continuous load, runtime evolution barely moves median performance, and .NET~11 lowers memory use but
+increases garbage collection frequency, tail latency and peak-throughput cost; at the light request rate of a single
+browser, .NET~10 and 11 are markedly slower than .NET~9. The cryptographic share of request time is not a fixed
+property: it is 4--42\% at light load depending on client and runtime, and about 1\% under heavy load; the earlier
+``below 3\%'' result was not reproduced on this platform. Future work: the platform ML-KEM API on Linux
 (OpenSSL) and Windows (CNG) as a native comparison; hybrid key agreement~\cite{rfc10024}; a controlled rerun on
-x86-64 with the same scripts; separate client and server machines; GC configuration experiments for .NET~11; and energy
+x86-64 with the same scripts; separate client and server machines; GC configuration experiments for .NET~11; isolating
+the light-load slowdown of .NET~10 and 11 (thread pool and I/O wait behavior, power management); and energy
 measurements.
 
 \section*{Data Availability}
