@@ -23,9 +23,17 @@
 
 \title{Post-Quantum Readiness Across Runtime Generations: ML-KEM in .NET 9, 10 and 11 on Apple Silicon Under Concurrent Load}
 
-% TODO(author): confirm author list, order, affiliations and contact before submission.
+% Authors confirmed by Ariana Gashi (2026-12-06). TODO: confirm Ariana Gashi's affiliation and contact e-mail.
 \author{\IEEEauthorblockN{Ariana Gashi}
-\IEEEauthorblockA{\textit{[affiliation]}}}
+\IEEEauthorblockA{\textit{Faculty of Electrical and Computer Engineering} \\
+\textit{University of Prishtina}\\
+Prishtina, Kosovo}
+\and
+\IEEEauthorblockN{Blerim Rexha\textsuperscript{*}}
+\IEEEauthorblockA{\textit{Faculty of Electrical and Computer Engineering} \\
+\textit{University of Prishtina}\\
+Prishtina, Kosovo \\
+\textsuperscript{*}Corresponding author: blerim.rexha@uni-pr.edu}}
 
 \maketitle
 
@@ -398,8 +406,8 @@ by checking that per-block times are stable~\cite{barrett2017warmup}.
 %=====================================================================================================================
 \section{Discussion}
 %=====================================================================================================================
-\textbf{Runtime upgrades.} The effect of a runtime upgrade depended on the operating point. In tight loops and under
-continuous load, .NET~9 and .NET~10 were indistinguishable, and .NET~11 traded slightly faster median service calls and a
+\textbf{Runtime upgrades.} The effect of a runtime upgrade depended on the operating point. In the backend loop and under
+concurrent load, .NET~9 and .NET~10 were indistinguishable (sequentially, .NET~10 was up to 10\% faster), and .NET~11 traded slightly faster median service calls and a
 smaller memory footprint for more frequent garbage collection, higher tail latency and 6--9\% lower peak throughput. At
 the light, gap-separated request rate of a single browser, however, .NET~10 and 11 needed 56--109\% more time per
 request than .NET~9. A runtime upgrade should therefore be evaluated at the request rates the service actually sees,
@@ -451,7 +459,7 @@ platform-level observation, not a controlled experiment. Energy consumption was 
 %=====================================================================================================================
 A pure managed ML-KEM implementation in an unchanged .NET web application runs every operation in tens of
 microseconds on Apple Silicon under .NET~9, 10 and 11 and sustains tens of thousands of requests per second without
-errors. Under continuous load, runtime evolution barely moves median performance, and .NET~11 lowers memory use but
+errors. In the backend loop and under concurrent load, runtime evolution barely moves median performance, and .NET~11 lowers memory use but
 increases garbage collection frequency, tail latency and peak-throughput cost; at the light request rate of a single
 browser, .NET~10 and 11 are markedly slower than .NET~9. The cryptographic share of request time is not a fixed
 property: it is 4--42\% at light load depending on client and runtime, and about 1\% under heavy load; the earlier

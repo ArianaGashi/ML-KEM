@@ -233,10 +233,11 @@ def tex_escape(s):
     return re.sub(r"(?<!\\)([_%])", r"\\\1", str(s))
 
 
-def latex_table(path, caption, label, columns, rows):
-    """columns: list of (header, key, format)."""
+def latex_table(path, caption, label, columns, rows, wide=False):
+    """columns: list of (header, key, format). wide=True spans both columns (table*)."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    lines = [r"\begin{table}[!t]", r"\centering", rf"\caption{{{caption}}}", rf"\label{{{label}}}",
+    env = "table*" if wide else "table"
+    lines = [rf"\begin{{{env}}}[!t]", r"\centering", rf"\caption{{{caption}}}", rf"\label{{{label}}}",
              r"\footnotesize", r"\setlength{\tabcolsep}{3pt}",
              r"\begin{tabular}{" + "l" * 1 + "r" * (len(columns) - 1) + "}", r"\hline",
              " & ".join(tex_escape(c[0]) for c in columns) + r" \\", r"\hline"]
@@ -246,7 +247,7 @@ def latex_table(path, caption, label, columns, rows):
             v = r.get(key) if isinstance(key, str) else key(r)
             cells.append(tex_escape(v) if isinstance(v, str) else ("--" if v is None or (isinstance(v, float) and math.isnan(v)) else format(v, f)))
         lines.append(" & ".join(cells) + r" \\")
-    lines += [r"\hline", r"\end{tabular}", r"\end{table}", ""]
+    lines += [r"\hline", r"\end{tabular}", rf"\end{{{env}}}", ""]
     path.write_text("\n".join(lines))
 
 
@@ -542,12 +543,12 @@ def aggregate_e2e(per_run, out, name, client):
                 f"tab:{name}", [("Runtime", "runtime", ""), ("Variant", "level", ""),
                             ("Mean (ms) [95\\% CI]", lambda r: f"{r['mean_ms']:.3f} [{r['mean_ci95_lo']:.3f}, {r['mean_ci95_hi']:.3f}]", ""),
                             ("Median", "median_ms", ".3f"), ("P95", "pooled_p95_ms", ".3f"), ("P99", "pooled_p99_ms", ".3f"),
-                            ("KEM (ms)", "kem_ms", ".4f"), ("KEM share (\\%)", "kem_share_of_mean_pct", ".2f")], public)
+                            ("KEM (ms)", "kem_ms", ".4f"), ("KEM share (\\%)", "kem_share_of_mean_pct", ".2f")], public, wide=True)
     latex_table(out / "tables" / f"{name}_decomposition.tex",
                 f"Decomposition of mean end-to-end latency (ms) from Server-Timing ({client}).", f"tab:{name}-decomp",
                 [("Runtime", "runtime", ""), ("Variant", "level", ""), ("Client+net+TLS", "client_and_network_ms", ".3f"),
                  ("Framework", "framework_ms", ".3f"), ("Service (non-KEM)", "service_non_kem_ms", ".4f"),
-                 ("ML-KEM encaps", "kem_ms", ".4f"), ("Total", "mean_ms", ".3f")], public)
+                 ("ML-KEM encaps", "kem_ms", ".4f"), ("Total", "mean_ms", ".3f")], public, wide=True)
     series = [(rt, [(by[(rt, l)]["mean_ms"], by[(rt, l)]["mean_ci95_hi"] - by[(rt, l)]["mean_ms"]) if (rt, l) in by else (math.nan, None)
                     for l in LEVEL_ORDER]) for rt in RUNTIME_ORDER if any((rt, l) in by for l in LEVEL_ORDER)]
     pgf_bars(out / "figures" / f"{name}_latency.tex", f"Sequential E2E latency, {name} (mean, 95\\% CI)", "Latency (ms)", LEVEL_ORDER, series)
