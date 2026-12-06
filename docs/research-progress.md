@@ -128,3 +128,9 @@ by ≥ 5 %. Statistical significance is reported separately; both must be stated
     mean. Welch's test stays on run means; a `statistically_significant` column was added. During the rerun the macOS
     `mediaanalysisd` process (≈ 2 cores) was paused with SIGSTOP and resumed afterwards; the run started only once the
     three busiest processes used < 40 % CPU in total and the 1-min load average was < 2.5.
+17. **Browser pilot (2026-12-06) kept as pilot, not data.** All 15 sessions were served by one .NET 9 process (form label
+    changed, server not restarted). Archived unmodified in `superseded/browser-pilot-net9-single-server/` with a manifest.
+    Pilot showed Chrome client latency 0.59–0.68 ms, KEM share 3.8–8.1 %, and `performance.now()` resolution of 0.1 ms
+    (all medians 0.600 ms) → browser medians are quantized; means over 5,000 requests are used. Session links now prefill
+    the form (`?tab=benchmark&runtime=…&run=…&levels=…`), one server process per session, and every session's files are
+    checked against the runtime of the server that was actually running before they are filed.

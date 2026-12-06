@@ -54,9 +54,11 @@ export class BenchmarkComponent {
   private readonly http = inject(HttpClient);
 
   apiUrl = 'https://127.0.0.1:7123/api/PostQuantumCrypto';
-  runtime = 'net11.0';
-  run = 1;
-  levelsText = 'MLKem512,MLKem768,MLKem1024';
+  // Session links prefill the form: ?tab=benchmark&runtime=net9.0&run=1&levels=MLKem512,MLKem768,MLKem1024
+  private readonly query = new URLSearchParams(globalThis.location?.search ?? '');
+  runtime = this.query.get('runtime') ?? 'net11.0';
+  run = Number(this.query.get('run') ?? 1);
+  levelsText = this.query.get('levels') ?? 'MLKem512,MLKem768,MLKem1024';
   warmup = 1000;
   requests = 5000;
   // Same pre-warm as the k6 E2E: tiered JIT installs optimized code only after a quiet period, which one

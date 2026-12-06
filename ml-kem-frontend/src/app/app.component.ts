@@ -38,7 +38,9 @@ interface EncryptedMessage {
 })
 export class AppComponent implements OnInit {
   // Tab state
-  activeTab: 'encrypt' | 'decrypt' | 'keys' | 'info' | 'benchmark' = 'keys';
+  // ?tab=benchmark opens the Benchmark tab directly (used by the experiment session links).
+  activeTab: 'encrypt' | 'decrypt' | 'keys' | 'info' | 'benchmark' =
+    new URLSearchParams(globalThis.location?.search ?? '').get('tab') === 'benchmark' ? 'benchmark' : 'keys';
   
   // Security levels
   levels: { value: MlKemLevel; label: string; bits: string }[] = [
