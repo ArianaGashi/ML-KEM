@@ -39,16 +39,16 @@ Prishtina, Kosovo \\
 \maketitle
 
 \begin{abstract}
-ML-KEM (FIPS~203) is entering everyday application software, but its cost in managed runtimes is little studied. We extend an earlier study that built ML-KEM into a .NET~9 Web API with an Angular client. We keep
+ML-KEM (FIPS~203) is entering everyday software, but its cost in managed runtimes is little studied. We extend an earlier study that built ML-KEM into a .NET~9 Web API with an Angular client. We keep
 its design and its pure managed Bouncy Castle library, and change the runtime (.NET~9, 10 and 11), the
-hardware (an Apple M4 instead of an Intel workstation) and the load (up to 500 concurrent clients). On the M4, the median
-time of key generation, encapsulation and decapsulation lies between 15.8 and 56.7\us{}. .NET~9 and 10 differ by at most 3.4\%. .NET~11 is 7--9\% faster in five of 54 comparisons, but it
-runs 37--67$\times$ more gen0 garbage collections and its P99 latency is about 2.6$\times$ that of .NET~10. Under load, throughput peaks at 50 clients with up to 42.1k requests/s, and .NET~11
+hardware (an Apple M4 instead of an Intel workstation) and the load (up to 500 concurrent clients). On the M4, median times of
+key generation, encapsulation and decapsulation lie between 15.8 and 56.7\us{}. .NET~9 and 10 differ by at most 3.4\%. .NET~11 is 7--9\% faster in five of 54 comparisons, but it
+runs 37--67$\times$ more gen0 garbage collections (due to its DATAS tuning) and its P99 latency is about 2.6$\times$ that of .NET~10. Under load, throughput peaks at 50 clients with up to 42.1k requests/s; .NET~11
 peaks 6--9\% lower. The original study reported that cryptography takes less than 3\% of request time. We did not
 reproduce this: encapsulation takes 23--42\% of mean latency for one headless client, 4.1--16.5\% in the browser, and
 only 0.7--1.0\% at 500 clients. In the browser, mean latency was 0.60--0.65~ms on .NET~9 but
 0.94--1.35~ms on .NET~10 and 11. At the browser's slower request rate even the server-side work became slower, so the
-request rate itself affects performance. We also show that Bouncy Castle 2.6.2 skips the FIPS~203
+request rate itself affects performance. We also find that Bouncy Castle 2.6.2 skips the FIPS~203
 decapsulation-key hash check, and that tiered JIT compilation can keep sequential benchmarks on unoptimized code.
 \end{abstract}
 
@@ -284,8 +284,16 @@ are the same, yet .NET~11 performs 67--185 gen0 collections per 10{,}000 operati
 0.30--1.69~ms to 3.68--11.12~ms. As a result, the pooled P99 of .NET~11 is 1.04--3.76 times that of .NET~10 (median
 2.6 times), while the medians do not change. The load tests (Section~\ref{sec:rq3}) show the same pattern, and also a
 smaller memory footprint for .NET~11: its peak working set was 370~MB, against 512--542~MB for .NET~9 and 10, and its
-peak GC heap 121~MB, against 198--280~MB. We did not identify the cause. The data fit the idea that .NET~11 uses a
-smaller young-generation budget by default, but we did not test this and leave it for a targeted experiment.
+peak GC heap 121~MB, against 198--280~MB.
+
+A follow-up diagnostic found the cause. Since .NET~9, server GC uses DATAS (Dynamic Adaptation To Application Sizes)
+by default, which sizes the heap to the application and accepts more frequent gen0 collections in
+return~\cite{msdatas}. When we switched DATAS off (\texttt{DOTNET\_GCDynamicAdaptationMode=0}), .NET~11 performed 42
+gen0 collections per backend run instead of 1{,}326--1{,}974, the same as .NET~9 and 10, and its ratio of P99 to median
+fell from 2.1--3.6 to 1.3 (three runs each). For .NET~9 and 10, switching DATAS off changed nothing. The frequent
+collections therefore come from DATAS as tuned in .NET~11; .NET~11 is the only one of the three runtimes that reports
+its own values for the DATAS gen0 settings. These were single diagnostic runs outside the main campaign, and we did not
+isolate which internal change shrinks the young generation.
 
 \subsection{RQ2: Validity on Apple Silicon}
 The main findings of the original study also hold on the M4. Every ML-KEM operation takes far less than a millisecond
@@ -341,9 +349,14 @@ millisecond between requests, while k6 sends them back to back. To test whether 
 artificial 0.6~ms pause between requests (ML-KEM-768, new server, pre-warmed). The median server-side total rose from
 41--43\us{} to 112--114\us{} on .NET~9, 152--176\us{} on .NET~10 and 154--169\us{} on .NET~11. Even encapsulation,
 which is pure computation, became 2.6--3.7 times slower. Idle gaps therefore slow down request processing on every
-runtime on this platform, and more so on .NET~10 and 11. We did not isolate the cause. A likely explanation is that
-power management lowers core performance between requests, combined with differences in how the runtimes' thread pools
-or I/O loops wait for work, but we measured neither directly.
+runtime on this platform, and more so on .NET~10 and 11. Two follow-up diagnostics narrowed this down without
+identifying the cause. First, switching off DATAS, thread-pool spinning or the hand-off of socket completions to the
+thread pool did not remove the extra cost of .NET~10 and 11. Second, a test without any server, in which one thread
+performs encapsulations with the same 0.6~ms pauses, either itself or by waking an idle thread-pool worker, slowed
+down on every runtime, but less on .NET~10 and 11 than on .NET~9. The slowdown itself is therefore a property of the
+platform (power management), and the extra cost of .NET~10 and 11 arises in the server path (ASP.NET Core, Kestrel,
+sockets, TLS) rather than in the ML-KEM code or the thread pool. The size of the effect also varied between days: in
+the repeated k6 test, .NET~10 and 11 were 12--18\% slower than .NET~9 (medians), against about 45\% in the first test.
 
 \subsection{RQ3: Concurrent workloads}\label{sec:rq3}
 \input{\resdir/tables/paper_load.tex}
@@ -426,7 +439,9 @@ stable~\cite{barrett2017warmup}.
 \textbf{Runtime upgrades.} Whether a runtime upgrade helped depended on how the service was used. In the backend loop
 and under concurrent load, .NET~9 and .NET~10 performed the same (in the sequential test .NET~10 was up to 10\% faster).
 .NET~11 made the service calls slightly faster at the median and used less memory, but it collected garbage more often,
-had higher tail latency and reached 6--9\% lower peak throughput. With the light request rate of a single browser,
+had higher tail latency and reached 6--9\% lower peak throughput. The garbage collection part of this is a setting:
+with DATAS switched off, .NET~11 collected as rarely as .NET~9 and 10, presumably at the cost of its smaller memory
+footprint, which we did not measure in that configuration. With the light request rate of a single browser,
 however, where requests arrive with gaps between them, .NET~10 and 11 needed 56--109\% more time per request than
 .NET~9. A runtime upgrade should therefore be tested at the request rates the service really sees, including light
 load, and judged on tail latency, garbage collection and throughput, not only on median speed under load.
@@ -461,7 +476,9 @@ time as background system activity. Its medians changed little (for example 27.3
 ML-KEM-512 decapsulation), but its means and P99 rose. We kept it, as planned, and use medians as the main statistic.
 Five runs per configuration limit statistical power, which is why we report confidence intervals throughout. We could
 not control power management without administrator rights, and the browser results depend on it
-(Section~\ref{sec:e2e}). One browser session (.NET~10, run~1) was clearly slower than the other four for ML-KEM-1024;
+(Section~\ref{sec:e2e}). The size of this effect also varied between days: in the same k6 diagnostic, .NET~10 and 11
+were about 45\% slower than .NET~9 on the day of the browser runs, but 12--18\% slower when we repeated it two weeks
+later. The browser percentages therefore describe the conditions on the measurement day. One browser session (.NET~10, run~1) was clearly slower than the other four for ML-KEM-1024;
 we kept it.
 
 \textbf{Construct.} The headless client represents a fast, minimal client. The browser replication follows the
@@ -480,15 +497,16 @@ compares whole platforms and is not a controlled experiment. We did not measure 
 A pure managed ML-KEM implementation, inside an otherwise unchanged .NET web application, performs every operation in
 tens of microseconds on Apple Silicon under .NET~9, 10 and 11, and handles tens of thousands of requests per second
 without errors. In the backend loop and under concurrent load, the runtime version hardly changes median performance.
-.NET~11 uses less memory, but collects garbage more often, has higher tail latency and reaches a lower peak throughput.
+.NET~11 uses less memory, but its DATAS heap tuning makes it collect garbage more often, which raises tail latency and
+lowers peak throughput.
 At the light request rate of a single browser, .NET~10 and 11 are clearly slower than .NET~9. The share of request time
 spent on cryptography is not fixed: at light load it is 4--42\%, depending on the client and the runtime, and under
 heavy load it is about 1\%. The earlier ``below 3\%'' result could not be reproduced on this platform.
 
 Future work includes: the built-in .NET ML-KEM API on Linux (OpenSSL) and Windows (CNG) as a native comparison; hybrid
 key agreement~\cite{rfc10024}; a controlled rerun on x86-64 with the same scripts; separate machines for client and
-server; experiments with GC settings on .NET~11; finding the cause of the light-load slowdown of .NET~10 and 11 (thread
-pool and I/O waiting, power management); and energy measurements.
+server; the memory and throughput effect of switching DATAS off on .NET~11; finding where in the server path the light-load slowdown of .NET~10 and 11
+arises, for example with runtime traces; and energy measurements.
 
 \section*{Data Availability}
 Source code, test vectors, orchestration scripts, raw measurements and analysis scripts are available in the project

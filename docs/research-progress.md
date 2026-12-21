@@ -146,3 +146,15 @@ by ≥ 5 %. Statistical significance is reported separately; both must be stated
     the 45 runs at 500 VUs, k6 logged connection resets while opening 500 connections at the start of the warm-up
     (1,539,266 failed attempts, all within the first 15 s; none in a measured phase). The 33 k6 logs larger than 1 MB
     (these warnings) were compressed losslessly to `k6.log.gz` before committing; no other raw file was changed.
+
+## Follow-up diagnostics (2026-12-21)
+
+20. **.NET 11 GC frequency explained by DATAS.** Backend benchmark with `DOTNET_GCDynamicAdaptationMode=0`: .NET 11
+    falls from 1,326-1,974 to 42 gen0 collections per run (= .NET 9/10), P99/median from 2.1-3.6 to 1.3; no effect on
+    .NET 9/10. Single diagnostic runs (3 for .NET 11), not part of the main campaign; added to the paper as such
+    (`results/raw/study-2026-12/diagnostics/gc-datas`).
+21. **Browser-pace slowdown narrowed, not explained.** Turning off DATAS, thread-pool spinning or socket-completion
+    hand-off did not remove the .NET 10/11 extra cost, and the effect was smaller than on 2026-12-06 (+12-18 % vs about
+    +45 %). A test without a server showed the idle-gap slowdown on every runtime but less on .NET 10/11, so the extra
+    cost lies in the server path. Paper text changed from a guess (thread pool / I/O waiting) to these findings
+    (`diagnostics/paced-k6-variants`, `diagnostics/paced-noserver`).

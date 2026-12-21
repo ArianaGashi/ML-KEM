@@ -1,0 +1,82 @@
+# rep=1 net9.0 10:00:43 Now drawing from 'AC Power'
+.NET 9.0.23  mode=same pace=0.0ms kem med=  31.3us
+.NET 9.0.23  mode=same pace=0.6ms kem med=  85.5us
+.NET 9.0.23  mode=same pace=0.0ms kem med=  31.7us
+.NET 9.0.23  mode=same pace=0.6ms kem med=  83.8us
+.NET 9.0.23  mode=pool pace=0.0ms kem med=  36.0us handoff-to-done med=  39.3us
+.NET 9.0.23  mode=pool pace=0.6ms kem med=  70.5us handoff-to-done med=  87.7us
+.NET 9.0.23  mode=pool pace=0.0ms kem med=  35.8us handoff-to-done med=  39.1us
+.NET 9.0.23  mode=pool pace=0.6ms kem med=  70.5us handoff-to-done med=  87.3us
+# rep=1 net10.0 10:01:12 Now drawing from 'AC Power'
+.NET 10.0.15 mode=same pace=0.0ms kem med=  31.9us
+.NET 10.0.15 mode=same pace=0.6ms kem med=  42.9us
+.NET 10.0.15 mode=same pace=0.0ms kem med=  31.2us
+.NET 10.0.15 mode=same pace=0.6ms kem med=  43.3us
+.NET 10.0.15 mode=pool pace=0.0ms kem med=  34.4us handoff-to-done med=  41.8us
+.NET 10.0.15 mode=pool pace=0.6ms kem med=  45.0us handoff-to-done med=  66.3us
+.NET 10.0.15 mode=pool pace=0.0ms kem med=  34.3us handoff-to-done med=  41.7us
+.NET 10.0.15 mode=pool pace=0.6ms kem med=  60.3us handoff-to-done med=  83.3us
+# rep=1 net11.0 10:01:40 Now drawing from 'AC Power'
+.NET 11.0.0  mode=same pace=0.0ms kem med=  81.2us
+.NET 11.0.0  mode=same pace=0.6ms kem med=  32.2us
+.NET 11.0.0  mode=same pace=0.0ms kem med=  30.2us
+.NET 11.0.0  mode=same pace=0.6ms kem med=  37.3us
+.NET 11.0.0  mode=pool pace=0.0ms kem med=  32.1us handoff-to-done med=  40.1us
+.NET 11.0.0  mode=pool pace=0.6ms kem med=  33.7us handoff-to-done med=  51.8us
+.NET 11.0.0  mode=pool pace=0.0ms kem med=  31.0us handoff-to-done med=  43.6us
+.NET 11.0.0  mode=pool pace=0.6ms kem med=  36.0us handoff-to-done med=  59.5us
+# rep=2 net10.0 10:02:12 Now drawing from 'AC Power'
+.NET 10.0.15 mode=same pace=0.0ms kem med=  32.6us
+.NET 10.0.15 mode=same pace=0.6ms kem med=  60.0us
+.NET 10.0.15 mode=same pace=0.0ms kem med=  32.6us
+.NET 10.0.15 mode=same pace=0.6ms kem med=  64.2us
+.NET 10.0.15 mode=pool pace=0.0ms kem med=  34.3us handoff-to-done med=  41.5us
+.NET 10.0.15 mode=pool pace=0.6ms kem med=  38.1us handoff-to-done med=  53.8us
+.NET 10.0.15 mode=pool pace=0.0ms kem med=  33.8us handoff-to-done med=  41.0us
+.NET 10.0.15 mode=pool pace=0.6ms kem med=  44.2us handoff-to-done med=  63.5us
+# rep=2 net11.0 10:02:40 Now drawing from 'AC Power'
+.NET 11.0.0  mode=same pace=0.0ms kem med=  31.3us
+.NET 11.0.0  mode=same pace=0.6ms kem med=  52.8us
+.NET 11.0.0  mode=same pace=0.0ms kem med=  29.9us
+.NET 11.0.0  mode=same pace=0.6ms kem med=  52.2us
+.NET 11.0.0  mode=pool pace=0.0ms kem med=  32.8us handoff-to-done med=  41.2us
+.NET 11.0.0  mode=pool pace=0.6ms kem med=  51.9us handoff-to-done med=  73.4us
+.NET 11.0.0  mode=pool pace=0.0ms kem med=  33.3us handoff-to-done med=  41.5us
+.NET 11.0.0  mode=pool pace=0.6ms kem med=  46.3us handoff-to-done med=  62.9us
+# rep=2 net9.0 10:03:09 Now drawing from 'AC Power'
+.NET 9.0.23  mode=same pace=0.0ms kem med=  32.6us
+.NET 9.0.23  mode=same pace=0.6ms kem med=  60.2us
+.NET 9.0.23  mode=same pace=0.0ms kem med=  32.5us
+.NET 9.0.23  mode=same pace=0.6ms kem med=  93.6us
+.NET 9.0.23  mode=pool pace=0.0ms kem med=  32.6us handoff-to-done med=  49.3us
+.NET 9.0.23  mode=pool pace=0.6ms kem med=  35.9us handoff-to-done med=  70.8us
+.NET 9.0.23  mode=pool pace=0.0ms kem med=  31.7us handoff-to-done med=  36.7us
+.NET 9.0.23  mode=pool pace=0.6ms kem med=  39.4us handoff-to-done med=  99.0us
+# rep=3 net11.0 10:03:45 Now drawing from 'AC Power'
+.NET 11.0.0  mode=same pace=0.0ms kem med=  30.3us
+.NET 11.0.0  mode=same pace=0.6ms kem med=  32.2us
+.NET 11.0.0  mode=same pace=0.0ms kem med=  30.3us
+.NET 11.0.0  mode=same pace=0.6ms kem med=  51.8us
+.NET 11.0.0  mode=pool pace=0.0ms kem med=  32.0us handoff-to-done med=  39.6us
+.NET 11.0.0  mode=pool pace=0.6ms kem med=  33.2us handoff-to-done med=  47.2us
+.NET 11.0.0  mode=pool pace=0.0ms kem med=  30.9us handoff-to-done med=  40.5us
+.NET 11.0.0  mode=pool pace=0.6ms kem med=  53.8us handoff-to-done med=  76.4us
+# rep=3 net9.0 10:04:16 Now drawing from 'AC Power'
+.NET 9.0.23  mode=same pace=0.0ms kem med=  31.3us
+.NET 9.0.23  mode=same pace=0.6ms kem med=  81.2us
+.NET 9.0.23  mode=same pace=0.0ms kem med=  32.8us
+.NET 9.0.23  mode=same pace=0.6ms kem med=  72.1us
+.NET 9.0.23  mode=pool pace=0.0ms kem med=  35.7us handoff-to-done med=  39.0us
+.NET 9.0.23  mode=pool pace=0.6ms kem med=  62.3us handoff-to-done med=  95.2us
+.NET 9.0.23  mode=pool pace=0.0ms kem med=  35.6us handoff-to-done med=  38.8us
+.NET 9.0.23  mode=pool pace=0.6ms kem med=  64.7us handoff-to-done med=  94.3us
+# rep=3 net10.0 10:04:46 Now drawing from 'AC Power'
+.NET 10.0.15 mode=same pace=0.0ms kem med=  33.0us
+.NET 10.0.15 mode=same pace=0.6ms kem med=  35.3us
+.NET 10.0.15 mode=same pace=0.0ms kem med=  31.0us
+.NET 10.0.15 mode=same pace=0.6ms kem med=  33.0us
+.NET 10.0.15 mode=pool pace=0.0ms kem med=  33.6us handoff-to-done med=  40.9us
+.NET 10.0.15 mode=pool pace=0.6ms kem med=  33.9us handoff-to-done med=  45.0us
+.NET 10.0.15 mode=pool pace=0.0ms kem med=  32.0us handoff-to-done med=  40.7us
+.NET 10.0.15 mode=pool pace=0.6ms kem med=  33.8us handoff-to-done med=  44.8us
+DONE
