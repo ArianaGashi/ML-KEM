@@ -39,27 +39,17 @@ Prishtina, Kosovo \\
 \maketitle
 
 \begin{abstract}
-ML-KEM (FIPS~203) is being deployed in ordinary application stacks, yet evidence about its cost in managed runtimes
-is scarce. We extend an earlier end-to-end study of ML-KEM in a .NET~9 Web API with an Angular client, keeping its
-architecture and its pure managed Bouncy Castle implementation, and ask four questions: how runtime evolution
-(.NET~9 $\rightarrow$ 10 $\rightarrow$ 11) affects performance, whether the original findings hold on Apple Silicon
-(ARM64), how the service behaves under concurrent load, and whether encapsulation remains a minor part of request
-latency as load grows. On an Apple M4, all key generation, encapsulation and decapsulation medians lie between
-15.8 and 56.7\us{} (5 independent runs $\times$ 10{,}000 iterations per configuration). Median times differ by at most
-3.4\% between .NET~9 and 10; .NET~11 is 7--9\% faster in five of 54 comparisons (full encryption/decryption calls),
-but it performs 37--67$\times$ more gen0 garbage collections in the same loop and its P99 latency is a median 2.6$\times$
-that of .NET~10. Under a closed-model load of 1--500 clients (365 million measured requests, no errors in the measured phases), throughput peaks at
-50 clients (up to 42.1k/37.8k/29.4k requests/s for ML-KEM-512/768/1024) and .NET~11 reaches 6--9\% lower peaks. Using
-per-request W3C Server-Timing, encapsulation accounts for 23--42\% of mean latency for a single headless client but
-only 0.7--1.0\% at 500 clients, where queueing dominates; the earlier ``below 3\%'' result therefore depends on the client
-and the load. Sequentially, a headless client observed mean end-to-end latencies of 0.087--0.134~ms. With the original
-browser-based method (Angular in Chrome), mean latency was 0.60--0.65~ms on .NET~9 but 0.94--1.35~ms on .NET~10 and 11
-(+56\% to +109\% in the mean), and encapsulation took 4.1--8.0\% (.NET~9) and 9.8--16.5\% (.NET~10/11) of request time, so the
-earlier ``below 3\%'' result was not reproduced with either client. At the browser's request rate, idle gaps between
-requests slowed even the server-side computation, which shows that the request rate is itself a performance factor on
-this platform. We also report that Bouncy Castle 2.6.2 omits the
-FIPS~203 decapsulation-key hash check, and that tiered JIT compilation can keep a continuous sequential request stream on
-unoptimized code, which affects how such services should be benchmarked.
+ML-KEM (FIPS~203) is entering everyday application software, but its cost in managed runtimes is little studied. We extend an earlier study that built ML-KEM into a .NET~9 Web API with an Angular client. We keep
+its design and its pure managed Bouncy Castle library, and change the runtime (.NET~9, 10 and 11), the
+hardware (an Apple M4 instead of an Intel workstation) and the load (up to 500 concurrent clients). On the M4, the median
+time of key generation, encapsulation and decapsulation lies between 15.8 and 56.7\us{}. .NET~9 and 10 differ by at most 3.4\%. .NET~11 is 7--9\% faster in five of 54 comparisons, but it
+runs 37--67$\times$ more gen0 garbage collections and its P99 latency is about 2.6$\times$ that of .NET~10. Under load, throughput peaks at 50 clients with up to 42.1k requests/s, and .NET~11
+peaks 6--9\% lower. The original study reported that cryptography takes less than 3\% of request time. We did not
+reproduce this: encapsulation takes 23--42\% of mean latency for one headless client, 4.1--16.5\% in the browser, and
+only 0.7--1.0\% at 500 clients. In the browser, mean latency was 0.60--0.65~ms on .NET~9 but
+0.94--1.35~ms on .NET~10 and 11. At the browser's slower request rate even the server-side work became slower, so the
+request rate itself affects performance. We also show that Bouncy Castle 2.6.2 skips the FIPS~203
+decapsulation-key hash check, and that tiered JIT compilation can keep sequential benchmarks on unoptimized code.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -70,291 +60,310 @@ concurrency, garbage collection, benchmarking methodology
 %=====================================================================================================================
 \section{Introduction}
 %=====================================================================================================================
-NIST standardized the Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM) as FIPS~203 in 2024~\cite{fips203},
-building on CRYSTALS-Kyber~\cite{bos2018kyber}. Hybrid key agreement combining ML-KEM with classical groups has since
-been specified for TLS~1.3~\cite{rfc9954,rfc10024}, and large deployments already negotiate it~\cite{cloudflare2022}.
-Most published performance evidence, however, concerns optimized native implementations~\cite{stebila2016oqs,becker2022neon,rodriguez2025kyber}
-and protocol stacks~\cite{paquin2020tls,sikeridis2020ndss,souvatzidaki2025,dubetskyy2026}. Application code that runs
-in a managed runtime, uses a pure managed library, and is upgraded with every runtime release has received little
-attention.
+In 2024 NIST published ML-KEM, the Module-Lattice-Based Key-Encapsulation Mechanism, as FIPS~203~\cite{fips203}. It is
+based on CRYSTALS-Kyber~\cite{bos2018kyber}. Hybrid key agreement, which combines ML-KEM with a classical algorithm, has
+since been standardized for TLS~1.3~\cite{rfc9954,rfc10024}, and large providers already use it~\cite{cloudflare2022}.
+Most performance studies, however, measure optimized native code~\cite{stebila2016oqs,becker2022neon,rodriguez2025kyber}
+or complete protocol stacks~\cite{paquin2020tls,sikeridis2020ndss,souvatzidaki2025,dubetskyy2026}. Much less is known
+about ordinary application code: code that runs in a managed runtime, uses a library written in that runtime's own
+language, and moves to a new runtime version every year.
 
-Kurtaliqi, Hoti and Rexha~\cite{kurtaliqi2026} integrated Bouncy Castle's ML-KEM into a .NET~9 Web API with an Angular
-client on an Intel x86-64 workstation and reported sub-millisecond backend operations, local end-to-end latency below
-3~ms, and a cryptographic share of request time below 3\%. They named concurrent workloads, newer runtimes, larger
-samples and ARM platforms as future work. This paper addresses exactly those items, deliberately without changing the
-architecture, the API, the frontend, or the cryptographic library, so that the runtime, the platform and the load are the
-variables under study.
+Kurtaliqi, Hoti and Rexha~\cite{kurtaliqi2026} added Bouncy Castle's ML-KEM to a .NET~9 Web API with an Angular client
+and measured it on an Intel x86-64 workstation. Backend operations took less than a millisecond, a local request took
+less than 3~ms, and cryptography took less than 3\% of the request time. As future work they listed concurrent load,
+newer runtimes, larger samples and ARM processors. This paper takes up exactly these points. We deliberately keep the
+architecture, the API, the frontend and the cryptographic library unchanged, so that only the runtime, the platform and
+the load vary.
 
 \textbf{Research questions.}
 \begin{itemize}
-\item \textbf{RQ1}: How does the evolution from .NET~9 to .NET~10 and .NET~11 affect ML-KEM performance?
-\item \textbf{RQ2}: Do the original findings remain valid on Apple Silicon (ARM64)?
-\item \textbf{RQ3}: How does the ML-KEM service behave under concurrent workloads?
-\item \textbf{RQ4}: Does encapsulation remain a minor contributor to request latency as load increases?
+\item \textbf{RQ1}: How does moving from .NET~9 to .NET~10 and .NET~11 affect ML-KEM performance?
+\item \textbf{RQ2}: Do the original findings still hold on Apple Silicon (ARM64)?
+\item \textbf{RQ3}: How does the ML-KEM service behave when many clients use it at the same time?
+\item \textbf{RQ4}: Does encapsulation stay a small part of request latency as the load grows?
 \end{itemize}
 
 \textbf{Contributions.}
-(i)~A multi-targeted (net9.0/net10.0/net11.0) version of the original application with correctness tests based on NIST
-ACVP vectors~\cite{acvpserver}, a FIPS~203 Section~7.3 input check that the library omits, and per-request latency
-decomposition via W3C Server-Timing~\cite{w3cservertiming};
-(ii)~a replicated measurement campaign (process-level replication, 95\% confidence intervals, effect sizes, multiplicity
-correction) of backend operations, sequential end-to-end requests and concurrent load from 1 to 500 clients;
-(iii)~evidence that runtime upgrades change tail latency, memory behavior and light-load latency more than median
-speed under load;
-(iv)~two methodological observations: tiered JIT compilation can keep a sequential benchmark on unoptimized code, and
-the request rate itself changes per-request cost on this platform; and
-(v)~all code, raw data and analysis scripts for reproduction.
+\begin{enumerate}
+\item A version of the original application that builds for .NET~9, 10 and 11 from one source tree. It adds
+correctness tests based on NIST ACVP vectors~\cite{acvpserver}, a FIPS~203 Section~7.3 input check that the library
+lacks, and a per-request breakdown of latency using W3C Server-Timing~\cite{w3cservertiming}.
+\item A repeated measurement campaign of backend operations, sequential end-to-end requests and concurrent load from 1 to
+500 clients. Every configuration runs in five separate processes, and we report confidence intervals, effect sizes and
+corrected significance tests.
+\item Evidence that a runtime upgrade changes tail latency, memory behavior and latency at light load more than it
+changes median speed under load.
+\item Two lessons for benchmarking: tiered JIT compilation can keep a sequential benchmark on unoptimized code, and on
+this platform the request rate itself changes the cost of each request.
+\item All code, raw data and analysis scripts, so that the study can be repeated.
+\end{enumerate}
 
 %=====================================================================================================================
 \section{Background}
 %=====================================================================================================================
 \subsection{ML-KEM}
-ML-KEM provides key generation, encapsulation (public key $\rightarrow$ ciphertext and 32-byte shared secret) and
-decapsulation (decapsulation key and ciphertext $\rightarrow$ shared secret) for three parameter sets: ML-KEM-512, -768
-and -1024 with module rank $k = 2, 3, 4$~\cite{fips203}. FIPS~203 requires input checks before use of imported keys:
-a modulus check of the encapsulation key (Section~7.2) and, for the decapsulation key, a length check and a hash check that
-the embedded $H(\mathrm{ek})$ matches the embedded encapsulation key (Section~7.3). Decapsulation uses implicit rejection: an
-invalid ciphertext yields a pseudorandom secret instead of an error.
+ML-KEM has three operations. Key generation creates a key pair. Encapsulation takes a public key and returns a
+ciphertext and a 32-byte shared secret. Decapsulation takes the decapsulation (private) key and the ciphertext and
+returns the same shared secret. There are three parameter sets, ML-KEM-512, -768 and -1024, with module rank
+$k = 2, 3, 4$~\cite{fips203}. FIPS~203 requires two checks on keys that come from outside: a modulus check of the
+encapsulation key (Section~7.2), and, for the decapsulation key, a length check and a check that the stored hash
+$H(\mathrm{ek})$ matches the stored encapsulation key (Section~7.3). If a ciphertext is invalid, decapsulation does not
+report an error. It returns a pseudorandom secret instead (implicit rejection).
 
 \subsection{The .NET runtime}
-.NET compiles methods first with a quick, unoptimized tier and later recompiles frequently called methods with full
-optimization (tiered compilation), guided by dynamic profile data~\cite{akinshin2019}. The application runs with
-server garbage collection, the default for ASP.NET Core projects (recorded as enabled in every run). .NET~9 and .NET~11 are standard-term releases and .NET~10 is a long-term
-release; .NET~9 reached end of support on 10 November 2026~\cite{dotnetsts24}. .NET~10 introduced a platform ML-KEM
-API that delegates to OpenSSL or Windows CNG~\cite{msmlkem}; it is not supported on macOS (we verified
-\texttt{MLKem.IsSupported = false} with .NET~11.0.0 on macOS~27.0.1) and is outside the scope of this study.
+.NET first compiles each method quickly and without optimization. Methods that are called often are later compiled
+again with full optimization, using profile data collected while the program runs (tiered compilation)~\cite{akinshin2019}.
+The application uses server garbage collection, the default for ASP.NET Core projects, and we confirmed in every run
+that it was enabled. .NET~9 and .NET~11 are standard-term releases and .NET~10 is a long-term release. Support for
+.NET~9 ended on 10 November 2026~\cite{dotnetsts24}. .NET~10 added a built-in ML-KEM API that calls OpenSSL or Windows
+CNG~\cite{msmlkem}. This API does not work on macOS (\texttt{MLKem.IsSupported} returned false with .NET~11.0.0 on
+macOS~27.0.1), so we do not use it.
 
 \subsection{Bouncy Castle}
-The application uses Bouncy Castle for .NET~2.6.2. Its ML-KEM and Keccak/SHAKE code (checked at tag
-\texttt{release-2.6.2}) contains no hardware intrinsics or SIMD code paths, so ML-KEM executes as scalar JIT-compiled
-code on both x86-64 and ARM64. Cross-platform differences therefore reflect CPU microarchitecture, operating system and
-JIT code generation rather than different vectorized implementations, unlike native libraries with hand-written NEON or
-AVX2 code~\cite{becker2022neon}. AES-GCM, used by the application after key establishment, is provided by the
-operating system's cryptographic library.
+The application uses Bouncy Castle for .NET, version 2.6.2. We checked its ML-KEM and Keccak/SHAKE source code at tag
+\texttt{release-2.6.2}: it contains no hardware intrinsics or SIMD code. ML-KEM therefore runs as plain JIT-compiled
+code on both x86-64 and ARM64. Differences between the two platforms come from the processor, the operating system and
+the code the JIT produces, not from different hand-vectorized implementations, as is the case for native libraries
+with NEON or AVX2 code~\cite{becker2022neon}. AES-GCM, which the application uses after the key exchange, is provided
+by the operating system's cryptographic library.
 
 %=====================================================================================================================
 \section{Related Work}
 %=====================================================================================================================
-\textbf{Primitive level.} The Open Quantum Safe project provides reference and optimized implementations and
-benchmarks~\cite{stebila2016oqs}. Becker et al. show that hand-vectorized NEON NTTs substantially accelerate Kyber on
-Cortex-A72 and Apple M1~\cite{becker2022neon}; Rodriguez-Alvarez compares Kyber with RSA and ECC on x86-64 and ARM
-servers with processor acceleration~\cite{rodriguez2025kyber}. All of these study C or assembly implementations.
+\textbf{Primitive level.} The Open Quantum Safe project offers reference and optimized implementations together with
+benchmarks~\cite{stebila2016oqs}. Becker et al. show that hand-written NEON code for the NTT makes Kyber much faster on
+Cortex-A72 and Apple M1~\cite{becker2022neon}. Rodriguez-Alvarez compares Kyber with RSA and ECC on x86-64 and ARM
+servers with hardware acceleration~\cite{rodriguez2025kyber}. All of these studies measure C or assembly code.
 
-\textbf{Protocol level.} Paquin et al. benchmark PQ key exchange in TLS~1.3 under emulated network
-conditions~\cite{paquin2020tls}; Sikeridis et al. include server throughput under load~\cite{sikeridis2020ndss};
-Souvatzidaki and Limniotis measure handshake latency under packet loss~\cite{souvatzidaki2025}. Dubetskyy and Cano treat
-PQ TLS in OpenSSL as a systems problem including concurrency, and note that same-host load tests measure client and
-server together~\cite{dubetskyy2026}. Rios and Montenegro find that the relative performance of two hardware platforms
-changes between isolated primitives and higher protocol layers~\cite{rios2026}. Pedone and Pirandola model the maximum
-sustainable PQ handshake rate analytically~\cite{pedone2026}.
+\textbf{Protocol level.} Paquin et al. benchmark post-quantum key exchange in TLS~1.3 under emulated network
+conditions~\cite{paquin2020tls}. Sikeridis et al. also measure server throughput under load~\cite{sikeridis2020ndss}.
+Souvatzidaki and Limniotis measure handshake latency with packet loss~\cite{souvatzidaki2025}. Dubetskyy and Cano study
+post-quantum TLS in OpenSSL as a whole system, including concurrency, and point out that a load test on a single machine
+measures client and server together~\cite{dubetskyy2026}. Rios and Montenegro find that which of two hardware platforms
+is faster can change between single primitives and higher protocol layers~\cite{rios2026}. Pedone and Pirandola give an
+analytical model of the highest post-quantum handshake rate a server can sustain~\cite{pedone2026}.
 
-\textbf{Application level under concurrency.} Lingala et al. measure ML-KEM encryption in an S3-compatible object
-store with up to 500 concurrent workers and pre-registered equivalence tests; ML-KEM reduced throughput only when the
-client CPU was at or near saturation~\cite{lingala2026s3}. Their clients use Python bindings to liboqs and Go.
+\textbf{Application level under concurrency.} Lingala et al. measure ML-KEM encryption in an S3-compatible object store
+with up to 500 concurrent workers, using equivalence tests registered in advance. ML-KEM lowered throughput only when
+the client CPU was at or close to full use~\cite{lingala2026s3}. Their clients use Go and Python bindings to liboqs.
 
-\textbf{Benchmarking managed runtimes.} JIT- and GC-based platforms require multiple process invocations and confidence
-intervals~\cite{georges2007}, a deliberate choice of repetitions at each level~\cite{kalibera2013}, and caution with
-warm-up, since many benchmarks never reach a steady state~\cite{barrett2017warmup}. We follow the reporting rules of
-Hoefler and Belli~\cite{hoefler2015}.
+\textbf{Benchmarking managed runtimes.} Platforms with a JIT compiler and a garbage collector have to be measured over
+several separate process runs, with confidence intervals~\cite{georges2007}. The number of repetitions at each level
+should be chosen deliberately~\cite{kalibera2013}, and warm-up needs care, because many benchmarks never settle into a
+steady state~\cite{barrett2017warmup}. We follow the reporting rules of Hoefler and Belli~\cite{hoefler2015}.
 
-\textbf{Gap.} We found no study that evaluates a pure managed ML-KEM implementation across successive versions of a
-managed runtime, on Apple Silicon, inside a web application with per-request latency decomposition and under concurrent
-load. What is not new: that ML-KEM primitives are fast on commodity CPUs~\cite{stebila2016oqs,becker2022neon,rodriguez2025kyber},
-that PQ costs under load are small with connection reuse~\cite{sikeridis2020ndss,dubetskyy2026,lingala2026s3}, and
-that ARM and x86 platforms differ~\cite{rodriguez2025kyber,rios2026,lingala2026s3}.
+\textbf{Gap.} We found no study that measures a pure managed ML-KEM implementation across successive runtime versions,
+on Apple Silicon, inside a web application, with a per-request breakdown of latency and under concurrent load. Some
+points are already known and we do not claim them as new: ML-KEM primitives are fast on ordinary
+CPUs~\cite{stebila2016oqs,becker2022neon,rodriguez2025kyber}, post-quantum costs under load are small when connections
+are reused~\cite{sikeridis2020ndss,dubetskyy2026,lingala2026s3}, and ARM and x86 platforms
+differ~\cite{rodriguez2025kyber,rios2026,lingala2026s3}.
 
 %=====================================================================================================================
 \section{System Under Test}
 %=====================================================================================================================
-The architecture of the original study~\cite{kurtaliqi2026} is unchanged: an Angular single-page application calls a
-.NET Web API (\texttt{GET keys/\{level\}}, \texttt{POST encrypt}, \texttt{POST decrypt}, \texttt{GET algorithms}); the
-service encapsulates to the receiver's public key with Bouncy Castle and encrypts the payload with AES-GCM under the
-shared secret. Request and response formats are unchanged. The changes are limited to the following.
+We keep the architecture of the original study~\cite{kurtaliqi2026}. An Angular single-page application calls a .NET
+Web API with four endpoints: \texttt{GET keys/\{level\}}, \texttt{POST encrypt}, \texttt{POST decrypt} and
+\texttt{GET algorithms}. To encrypt, the service encapsulates to the receiver's public key with Bouncy Castle and
+encrypts the payload with AES-GCM under the resulting shared secret. Requests and responses have the same format as
+before. We made only the following changes.
 \begin{enumerate}
-\item \textbf{Multi-targeting.} One source tree targets net9.0, net10.0 and net11.0 with the same Bouncy Castle
-version; only the API documentation packages (not on the measured path) differ per framework.
-\item \textbf{Explicit FIPS~203 interface.} \texttt{Encapsulate} and \texttt{Decapsulate} operate on encoded keys, as in
-FIPS~203. Our known-answer tests showed that Bouncy Castle~2.6.2 performs the encapsulation-key check of Section~7.2 but accepts
-all 15 NIST decapsulation keys with a modified $H(\mathrm{ek})$ (Section~7.3). Because the API receives the decapsulation key
-from the client, the service now performs the length and hash checks of Section~7.3 (SHA3-256, constant-time comparison). This
-check is included in the decapsulation measurements; its cost is measured separately (\emph{dkcheck}).
-\item \textbf{Latency decomposition.} When enabled for experiments, the server adds a W3C Server-Timing
-header~\cite{w3cservertiming} with the total server time, the service time and the encapsulation time of each request.
-Response bodies are unchanged.
-\item \textbf{Instrumentation.} A benchmark mode of the same executable runs the backend measurements, and an optional
-background sampler records process CPU, memory, garbage collection, thread pool and lock contention once per second.
-\item \textbf{Browser benchmark.} A \emph{Benchmark} tab in the Angular application repeats the original browser-based
-measurement method (\texttt{performance.now()} around sequential requests) and records Server-Timing values.
+\item \textbf{Three target frameworks.} One source tree builds for .NET~9, 10 and 11 with the same Bouncy Castle
+version. Only the API documentation packages differ between frameworks, and they are not on the measured path.
+\item \textbf{FIPS~203 key check.} \texttt{Encapsulate} and \texttt{Decapsulate} take encoded keys, as in FIPS~203.
+Our known-answer tests showed that Bouncy Castle~2.6.2 performs the encapsulation-key check of Section~7.2, but it
+accepted all 15 NIST decapsulation keys whose $H(\mathrm{ek})$ had been modified (Section~7.3). Because the
+decapsulation key comes from the client, the service now performs the length and hash checks of Section~7.3 itself
+(SHA3-256 with a constant-time comparison). This check is part of the decapsulation measurements, and we also measure
+its cost on its own (\emph{dkcheck}).
+\item \textbf{Latency breakdown.} When switched on for experiments, the server adds a W3C Server-Timing
+header~\cite{w3cservertiming} to each response. It contains the total server time, the time spent in the service and
+the time spent in encapsulation. The response body does not change.
+\item \textbf{Measurement tools.} The same executable has a benchmark mode for the backend measurements. An optional
+sampler records process CPU, memory, garbage collection, thread pool and lock contention once per second.
+\item \textbf{Browser benchmark.} A new \emph{Benchmark} tab in the Angular application repeats the original
+browser measurement (\texttt{performance.now()} around sequential requests) and also stores the Server-Timing values.
 \end{enumerate}
 
-Correctness is verified by 163 tests that pass on all three runtimes: NIST ACVP~\cite{acvpserver} key generation,
-encapsulation (fixed randomness) and decapsulation vectors including implicit rejection; FIPS~203 key checks
-(Sections~7.2 and~7.3); round trips and tamper detection; and API contract tests.
+To check correctness we wrote 163 tests, and all of them pass on all three runtimes. They cover NIST ACVP~\cite{acvpserver}
+vectors for key generation, encapsulation (with fixed randomness) and decapsulation, including implicit rejection; the
+FIPS~203 key checks (Sections~7.2 and~7.3); round trips and tamper detection; and the API contract.
 
 %=====================================================================================================================
 \section{Methodology}
 %=====================================================================================================================
 \subsection{Platform and software}
-All measurements ran on an Apple MacBook Pro with an M4 processor (4 performance and 6 efficiency cores, 24~GB memory),
-macOS~27.0.1, on AC power with Low Power Mode off, sleep prevented, and no other user applications. Runtimes were
-.NET~9.0.23, 10.0.15 and 11.0.0 (the latest servicing release of each, all published on 10 November 2026), each
-executing the same compiled application for its target framework with default runtime settings (server GC, tiered
-compilation with dynamic PGO). The load generator was Grafana k6 v2.4.0~\cite{k6docs} on the same machine. HTTPS used a
-self-signed RSA-2048 certificate; Kestrel on macOS negotiated TLS~1.2 (a forced TLS~1.3 handshake was rejected) with
-HTTP/2 and connection reuse. The environment (hardware, OS, power and thermal state, runtimes, git commit) was recorded
-automatically for each session.
+All measurements ran on an Apple MacBook Pro with an M4 processor (4 performance and 6 efficiency cores, 24~GB memory)
+and macOS~27.0.1. The laptop was on AC power, with Low Power Mode off, sleep disabled and no other user applications
+open. We used .NET~9.0.23, 10.0.15 and 11.0.0, the latest patch release of each, all published on 10 November 2026.
+Each runtime ran the same application built for its framework, with default settings (server GC, tiered compilation
+with dynamic PGO). The load generator, Grafana k6 v2.4.0~\cite{k6docs}, ran on the same machine. HTTPS used a
+self-signed RSA-2048 certificate. Kestrel on macOS negotiated TLS~1.2 (it rejected a forced TLS~1.3 handshake), with
+HTTP/2 and connection reuse. For each session a script recorded the hardware, operating system, power and thermal
+state, runtimes and git commit.
 
 \subsection{Backend benchmark}
-Each run is a separate process (fresh JIT, GC and caches) and therefore an independent replicate~\cite{georges2007,kalibera2013}.
-A run measures 18 blocks (keygen, encaps, decaps, encrypt, decrypt and dkcheck for three parameter sets). In a pilot,
-blocks measured immediately after a short warm-up were 2--4$\times$ slower than later blocks because tiered compilation
-had not finished~\cite{barrett2017warmup}. Each run therefore first executes 1{,}000 warm-up iterations of every block,
-pauses for 1~s, and then measures 10{,}000 iterations per block in a block order shuffled per run (seed recorded).
-Every iteration is timed with the high-resolution monotonic clock (1~ns resolution on this platform), and the number of
-collections, total GC pause time and allocated bytes are recorded per block. Five runs were performed per runtime, with
-the runtime order rotated and a 20~s idle period between processes. \emph{encrypt} and \emph{decrypt} are the complete
-service calls (including Base64 decoding, ML-KEM and AES-GCM), which correspond to the region timed in the original
-study; \emph{encaps} and \emph{decaps} isolate the FIPS~203 operations.
+Each run is a separate process with its own JIT, GC and caches, so runs are independent of each
+other~\cite{georges2007,kalibera2013}. A run measures 18 blocks: keygen, encaps, decaps, encrypt, decrypt and dkcheck,
+each for the three parameter sets. In a pilot, blocks measured right after a short warm-up were 2--4$\times$ slower than
+later blocks, because tiered compilation had not finished yet~\cite{barrett2017warmup}. Each run therefore starts with
+1{,}000 warm-up iterations of every block and a 1~s pause. It then measures 10{,}000 iterations per block, in a block
+order that is shuffled for every run (the seed is recorded). Each iteration is timed with the high-resolution
+monotonic clock, which has 1~ns resolution on this platform. For each block we also record the number of garbage
+collections, the total GC pause time and the allocated bytes. We performed five runs per runtime, rotated the order of
+the runtimes, and left 20~s of idle time between processes. \emph{encrypt} and \emph{decrypt} are the complete service
+calls (Base64 decoding, ML-KEM and AES-GCM) and correspond to what the original study timed. \emph{encaps} and
+\emph{decaps} measure only the FIPS~203 operations.
 
 \subsection{Sequential end-to-end benchmark}
-A single k6 client sends 5{,}000 sequential \texttt{POST encrypt} requests per parameter set over one keep-alive HTTPS
-connection after 1{,}000 warm-up requests, five runs per runtime, with a fresh server process per run. Each request's
-client-side duration and its Server-Timing values are stored. During analysis of the first campaign we found that
-tiered compilation had not installed optimized code for part of the measurement (Section~\ref{sec:jit}); the server now
-receives three rounds of unrecorded 1{,}000-request bursts per parameter set in separate client processes and a 5~s idle
-period before measurement, and the parameter-set order is rotated across runs. The browser replication uses the same
-procedure in Chrome~158: each of the 15 sessions (3 runtimes $\times$ 5 runs) used a fresh server process, the level
-order rotated with the run, and the session parameters were passed in the page URL so that the recorded runtime label
-matched the server that was started. Chrome reports \texttt{performance.now()} with 0.1~ms resolution in this setting, so
-per-request browser times are quantized; we therefore report means over 5{,}000 requests and treat browser medians as
-coarse. All 45 sequential blocks of the repeated campaign were stable from their first to their last
-request: the median encapsulation time of the five fifths of a block differed by a median of 0.5\% (at most 10.8\%),
-compared with 6--7$\times$ before the change. A first browser series in which all sessions were accidentally served by
-a single .NET~9 process was kept as a pilot and is not analysed.
+A single k6 client sends 5{,}000 \texttt{POST encrypt} requests per parameter set, one after another, over one
+keep-alive HTTPS connection, after 1{,}000 warm-up requests. We performed five runs per runtime, each with a new server
+process, and stored the client-side duration and the Server-Timing values of every request.
+
+When we analysed our first campaign, we found that tiered compilation had not yet switched to optimized code for part
+of the measurement (Section~\ref{sec:jit}). We therefore changed the procedure: before measuring, the server now
+receives three rounds of 1{,}000-request bursts per parameter set, each from a separate client process and not recorded,
+followed by 5~s of idle time. The order of the parameter sets is rotated across runs. After this change, all 45
+sequential blocks were stable from the first request to the last. When each block is split into five equal parts, the
+median encapsulation time of the parts differed by a median of 0.5\% (at most 10.8\%), compared with 6--7$\times$
+before.
+
+The browser measurement follows the same procedure in Chrome~158. Each of the 15 sessions (3 runtimes $\times$ 5 runs)
+used a new server process, and the order of the parameter sets rotated with the run. The session settings were passed
+in the page URL, so that the runtime recorded in the results always matched the server that had been started. In this
+setting Chrome reports \texttt{performance.now()} with 0.1~ms resolution, so single browser timings are rounded. We
+therefore report means over 5{,}000 requests and treat browser medians as approximate. An earlier browser series, in
+which all sessions were accidentally served by the same .NET~9 process, is kept as a pilot and not analysed.
 
 \subsection{Concurrent workload}
-Closed-model load with 1, 10, 50, 100 and 500 virtual users (VUs), each sending \texttt{POST encrypt} requests without
-think time, was applied for 60~s after a 15~s warm-up, in a fresh server process for every combination of runtime,
-parameter set and VU count, with a 20~s idle period between processes. Five runs of the complete design were performed
-(225 processes), with level and VU order shuffled per run. Throughput, latency percentiles and errors are taken from the
-measured phase only; CPU, memory, GC and thread pool metrics are averaged over the same time window.
+We used a closed load model with 1, 10, 50, 100 and 500 virtual users (VUs). Each VU sends \texttt{POST encrypt}
+requests back to back, without pauses. Each test has a 15~s warm-up followed by 60~s of measurement. Every combination
+of runtime, parameter set and VU count used a new server process, with 20~s of idle time between processes. We repeated
+the complete design five times (225 processes) and shuffled the order of parameter sets and VU counts in each repetition.
+Throughput, latency percentiles and errors come only from the measured phase, and CPU, memory, GC and thread pool
+metrics are averaged over the same period.
 
 \subsection{Statistical analysis}
-The run is the unit of inference. For each configuration we report the mean of the five per-run medians and means with
-95\% $t$-based confidence intervals over runs, pooled percentiles (P95, P99, P99.9), and allocation and GC counts.
-Runtime differences are tested with Welch's $t$-test~\cite{welch1947} on run means and the exact Mann-Whitney
-test~\cite{mann1947} on run medians, with Holm's correction~\cite{holm1979} across all 54 backend comparisons (18 cells
-$\times$ 3 runtime pairs), and effect sizes as Hedges' $g$~\cite{hedges1981} and Cliff's $\delta$~\cite{cliff1993}.
-Before data collection we fixed a practical-significance threshold: a runtime difference is practically relevant if the
-median changes by at least 5\% relative to the baseline. With five runs per group the smallest attainable two-sided
-exact Mann-Whitney $p$ is $2/252 \approx 0.008$, which cannot survive the Holm correction; inference on runtime
-differences therefore rests on Welch's test together with the practical threshold. Hypotheses were stated neutrally
-(no expected direction). All runs were retained; no outliers were removed.
+The unit of analysis is the run. For each configuration we report the mean of the five per-run medians and means, with
+95\% $t$-based confidence intervals across runs, percentiles over all requests (P95, P99, P99.9), and allocation and GC
+counts. We compare runtimes with Welch's $t$-test~\cite{welch1947} on the run means and the exact Mann-Whitney
+test~\cite{mann1947} on the run medians. Holm's correction~\cite{holm1979} is applied across all 54 backend comparisons
+(18 blocks $\times$ 3 runtime pairs). Effect sizes are given as Hedges' $g$~\cite{hedges1981} and Cliff's
+$\delta$~\cite{cliff1993}. Before collecting data, we decided that a runtime difference counts as practically relevant
+only if the median changes by at least 5\% compared with the baseline. With five runs per group, the smallest possible
+two-sided exact Mann-Whitney $p$ is $2/252 \approx 0.008$, which can never pass the Holm correction. Our conclusions
+about runtime differences therefore rest on Welch's test together with the 5\% threshold. We stated all hypotheses
+without an expected direction, kept every run, and removed no outliers.
 
 %=====================================================================================================================
 \section{Results}
 %=====================================================================================================================
 \subsection{RQ1: Runtime evolution}
-Table~\ref{tab:paper-backend} lists backend medians and pooled P99 values. Medians range from 15.8\us{} (ML-KEM-512 key
-generation) to 61.3\us{} (ML-KEM-1024 decryption, including AES-GCM). The FIPS~203 input check of Section~7.3 costs 1.2--1.9\us,
-i.e.\ 3.3--4.9\% of decapsulation. Allocations per operation differ by less than 0.5\% between runtimes.
+Table~\ref{tab:paper-backend} lists the backend medians and pooled P99 values. Medians range from 15.8\us{} (ML-KEM-512
+key generation) to 61.3\us{} (ML-KEM-1024 decryption, including AES-GCM). The FIPS~203 input check of Section~7.3 costs
+1.2--1.9\us, which is 3.3--4.9\% of decapsulation. The memory allocated per operation differs by less than 0.5\%
+between runtimes.
 
 \input{\resdir/tables/paper_backend.tex}
 \input{\resdir/tables/paper_runtime.tex}
 
-Table~\ref{tab:paper-runtime} shows the runtime comparison. Between .NET~9 and .NET~10, all median changes lie within
-$-3.4\%$ and $+1.2\%$ and none is statistically significant. Of the 54 comparisons, 11 exceed the 5\% threshold and five
-are also significant after Holm correction; all five favor .NET~11 and concern the complete service calls
-(encrypt ML-KEM-512, $-7.5\%$ vs.\ .NET~10; encrypt ML-KEM-768, $-9.0\%$ vs.\ .NET~9; decrypt ML-KEM-768, $-7.9\%$
-vs.\ .NET~9 and $-8.1\%$ vs.\ .NET~10; decrypt ML-KEM-1024, $-7.2\%$ vs.\ .NET~10). The isolated ML-KEM operations do
-not change by a practically relevant and significant amount, which suggests that the .NET~11 gain lies in the code
-surrounding ML-KEM (encoding, AES-GCM, buffer handling) rather than in the scalar lattice arithmetic.
+Table~\ref{tab:paper-runtime} compares the runtimes. Between .NET~9 and .NET~10, all median changes lie between
+$-3.4\%$ and $+1.2\%$, and none is statistically significant. Of the 54 comparisons, 11 exceed the 5\% threshold, and
+five of these are also significant after Holm correction. All five favor .NET~11, and all concern the complete service
+calls:
+encrypt ML-KEM-512 ($-7.5\%$ vs.\ .NET~10), encrypt ML-KEM-768 ($-9.0\%$ vs.\ .NET~9), decrypt ML-KEM-768 ($-7.9\%$
+vs.\ .NET~9 and $-8.1\%$ vs.\ .NET~10) and decrypt ML-KEM-1024 ($-7.2\%$ vs.\ .NET~10). The ML-KEM operations on their
+own show no change that is both practically relevant and significant. The gain in .NET~11 therefore seems to come from
+the code around ML-KEM (encoding, AES-GCM, buffer handling), not from the lattice arithmetic itself.
 
 \input{\resdir/tables/paper_gc.tex}
 
-The tails behave differently (Table~\ref{tab:paper-gc}). With identical allocation volumes and the same GC
-configuration, .NET~11 performs 67--185 gen0 collections per 10{,}000 operations, compared with 1--5 for .NET~9 and
-.NET~10 (37--67$\times$ the .NET~9 count, median 46$\times$), and its total GC pause per 10{,}000 operations rises from
-0.30--1.69~ms to 3.68--11.12~ms. The pooled P99 of .NET~11 is 1.04--3.76$\times$ that of .NET~10 (median 2.6$\times$),
-while medians are unaffected. Under load (Section~\ref{sec:rq3}) the same pattern appears together with a smaller memory
-footprint: the peak working set was 370~MB for .NET~11 versus 512--542~MB for .NET~9 and 10, and the peak GC heap
-121~MB versus 198--280~MB. We did not isolate the mechanism; the data are consistent with .NET~11 keeping a smaller
-young-generation budget by default, but this was not tested and is left for a targeted experiment.
+The tail latencies tell a different story (Table~\ref{tab:paper-gc}). The amount of allocated memory and the GC settings
+are the same, yet .NET~11 performs 67--185 gen0 collections per 10{,}000 operations, while .NET~9 and .NET~10 perform
+1--5. That is 37--67 times the .NET~9 count (median 46 times). The total GC pause per 10{,}000 operations rises from
+0.30--1.69~ms to 3.68--11.12~ms. As a result, the pooled P99 of .NET~11 is 1.04--3.76 times that of .NET~10 (median
+2.6 times), while the medians do not change. The load tests (Section~\ref{sec:rq3}) show the same pattern, and also a
+smaller memory footprint for .NET~11: its peak working set was 370~MB, against 512--542~MB for .NET~9 and 10, and its
+peak GC heap 121~MB, against 198--280~MB. We did not identify the cause. The data fit the idea that .NET~11 uses a
+smaller young-generation budget by default, but we did not test this and leave it for a targeted experiment.
 
 \subsection{RQ2: Validity on Apple Silicon}
-The qualitative findings of the original study hold on the M4: every ML-KEM operation completes in well under a
-millisecond in all three runtimes, and time grows with the parameter set for key generation, encapsulation and
-decapsulation. The original study reported mean times of 0.1124--0.1589~ms for key generation and 0.0485--0.1842~ms for
-the service-level encryption and decryption calls on an Intel Core~i5-13400 with Windows~11 and .NET~9~\cite{kurtaliqi2026};
-the corresponding means here are 0.0162--0.0424~ms (keygen) and 0.0204--0.0628~ms (encrypt and decrypt). These figures
-are platform-level observations only. Hardware, operating system, TLS version, sample sizes and instrumentation differ
-between the studies, and the earlier values are single published runs that we cannot re-measure; we therefore do not
-interpret per-parameter-set ratios or attribute differences to the instruction set
-architecture~\cite{rios2026}. The repository includes instructions to repeat the full campaign on Windows x86-64.
+The main findings of the original study also hold on the M4. Every ML-KEM operation takes far less than a millisecond
+on all three runtimes, and key generation, encapsulation and decapsulation get slower as the parameter set grows. The
+original study reported mean times of 0.1124--0.1589~ms for key generation and 0.0485--0.1842~ms for the encryption and
+decryption service calls, on an Intel Core~i5-13400 with Windows~11 and .NET~9~\cite{kurtaliqi2026}. The matching means
+here are 0.0162--0.0424~ms (key generation) and 0.0204--0.0628~ms (encryption and decryption). These numbers only
+describe the two platforms as a whole. The studies differ in hardware, operating system, TLS version, sample size and
+measurement method, and the earlier values are single published runs that we cannot measure again. We therefore do not
+interpret ratios per parameter set, and we do not attribute the differences to the instruction set~\cite{rios2026}. The
+repository explains how to repeat the full campaign on Windows x86-64.
 
 \subsection{Sequential end-to-end latency}\label{sec:e2e}
 \input{\resdir/tables/e2e.tex}
 \input{\resdir/tables/e2e_decomposition.tex}
 
-With one headless client and a keep-alive HTTP/2 connection, mean end-to-end latency was 0.087--0.134~ms (medians
-0.082--0.127~ms) with no errors (Table~\ref{tab:e2e}). The largest component was the path outside the measured server
-pipeline, i.e.\ client, loopback, TLS and HTTP/2 processing (54--73\us), followed by encapsulation (22--54\us), the
-framework (6--9\us) and the rest of the service call (3--5\us) (Table~\ref{tab:e2e-decomp}).
+With one headless client and a keep-alive HTTP/2 connection, the mean end-to-end latency was 0.087--0.134~ms (medians
+0.082--0.127~ms), with no errors (Table~\ref{tab:e2e}). Most of this time was spent outside the server pipeline that we
+measure, that is, in the client, loopback, TLS and HTTP/2 (54--73\us). Next came encapsulation (22--54\us), then the
+framework (6--9\us) and finally the rest of the service call (3--5\us) (Table~\ref{tab:e2e-decomp}).
 
-Runtime differences were small. From .NET~9 to .NET~10 the median fell by 7.7\% (ML-KEM-512, not significant after Holm
-correction), 4.3\% (ML-KEM-768) and 10.3\% (ML-KEM-1024, significant); the decomposition places most of this
-difference outside the encapsulation, in the client-to-server path (e.g.\ 72 vs.\ 61\us{} for ML-KEM-1024). From
-.NET~10 to .NET~11 medians rose by 2.9--4.9\% (below the 5\% threshold), while means rose by 5.0--8.3\% and P99 was
-0.47--0.52~ms against 0.15--0.24~ms, the same tail pattern as in the backend. The mean encapsulation time measured inside
-the server was 13--16\% higher on .NET~11 than on .NET~10 in this setting, although backend medians showed no such
-difference; this is consistent with more frequent collections interrupting requests but was not isolated.
+The differences between runtimes were small. From .NET~9 to .NET~10 the median fell by 7.7\% for ML-KEM-512 (not
+significant after Holm correction), 4.3\% for ML-KEM-768 and 10.3\% for ML-KEM-1024 (significant). The breakdown shows
+that most of this difference lies outside encapsulation, in the path between client and server (for example 72 vs.\
+61\us{} for ML-KEM-1024). From .NET~10 to .NET~11 the medians rose by 2.9--4.9\%, which is below the 5\% threshold.
+The means, however, rose by 5.0--8.3\%, and P99 was 0.47--0.52~ms against 0.15--0.24~ms, the same tail pattern as in the
+backend. In this setting the mean encapsulation time measured inside the server was 13--16\% higher on .NET~11 than on
+.NET~10, although the backend medians showed no such difference. More frequent garbage collections interrupting
+requests would explain this, but we did not isolate it.
 
-The original study reported 2.39--2.92~ms for the Angular client in Chrome on Windows~\cite{kurtaliqi2026}. The headless
-client is 22--28$\times$ faster on our platform, which shows that the client stack, not the server, determines most of
-the sequential end-to-end latency.
+The original study reported 2.39--2.92~ms for the Angular client in Chrome on Windows~\cite{kurtaliqi2026}. Our
+headless client is 22--28 times faster on our platform. Most of the sequential end-to-end latency is therefore caused
+by the client, not by the server.
 
 \input{\resdir/tables/browser.tex}
 \input{\resdir/tables/browser_decomposition.tex}
 
-\textbf{Browser replication.} With Angular in Chrome, the original client, the 15 sessions served 225{,}000 measured
-requests without errors (Table~\ref{tab:browser}). On .NET~9, mean latency was 0.604, 0.618 and 0.646~ms for ML-KEM-512,
--768 and -1024, i.e.\ 4.0--4.6$\times$ lower than the 2.39--2.92~ms reported for the original Windows
-platform~\cite{kurtaliqi2026} (a platform-level observation). On .NET~10 and 11 it was 0.94--1.35~ms. Relative to .NET~9,
-mean latency was higher by 56--57\% (ML-KEM-512) and 68--74\% (ML-KEM-768) for the two newer runtimes, and by 98\%
-(.NET~11) and 109\% (.NET~10, where one run with a mean of 2.28~ms widens the CI) for ML-KEM-1024; all but the last are significant after Holm
-correction, and .NET~10 and 11 did not differ from each other. The decomposition (Table~\ref{tab:browser-decomp}) shows
-that the difference arises both inside the measured server pipeline (server total 46--76\us{} on .NET~9 versus
-154--298\us{} on .NET~10/11, encapsulation 25--52\us{} versus 93--212\us) and outside it, in the client, TLS and
-HTTP/2 path (0.56--0.57~ms versus 0.78--1.10~ms).
+\textbf{Browser replication.} With the original client, Angular in Chrome, the 15 sessions served 225{,}000 measured
+requests without errors (Table~\ref{tab:browser}). On .NET~9 the mean latency was 0.604, 0.618 and 0.646~ms for
+ML-KEM-512, -768 and -1024. This is 4.0--4.6 times lower than the 2.39--2.92~ms reported on the original Windows
+platform~\cite{kurtaliqi2026}, again a comparison of whole platforms only. On .NET~10 and 11 the mean latency was
+0.94--1.35~ms. Compared with .NET~9, both newer runtimes were slower by 56--57\% for ML-KEM-512 and by 68--74\% for
+ML-KEM-768. For ML-KEM-1024 they were slower by 98\% (.NET~11) and 109\% (.NET~10; here one run with a mean of 2.28~ms
+widens the confidence interval). All of these differences except the last are significant after Holm correction, and
+.NET~10 and 11 did not differ from each other. The breakdown (Table~\ref{tab:browser-decomp}) shows that the extra time
+appears both inside the server pipeline and outside it. Inside, the server total was 46--76\us{} on .NET~9 against
+154--298\us{} on .NET~10/11, and encapsulation 25--52\us{} against 93--212\us. Outside, in the client, TLS and HTTP/2
+path, it was 0.56--0.57~ms against 0.78--1.10~ms.
 
-Per session, these server-side totals were 3.1--5.5$\times$ the k6 values of the same runtime and parameter set,
-whereas .NET~9 stayed at 1.2--1.4$\times$.
-Browser requests arrive with idle gaps of about half a millisecond, while k6 sends them back to back. A diagnostic with
-k6 and an artificial 0.6~ms pause between requests (ML-KEM-768, fresh server, pre-warmed) raised the median server-side
-total from 41--43\us{} to 112--114\us{} on .NET~9, 152--176\us{} on .NET~10 and 154--169\us{} on .NET~11; even the
-purely computational encapsulation became 2.6--3.7$\times$ slower. Idle gaps therefore slow request processing on
-every runtime on this platform, and more so on .NET~10 and 11. The mechanism was not isolated; the observations are
-consistent with power management lowering core performance between requests together with differences in how the
-runtimes' thread pools or I/O loops wait for work, but neither was measured directly.
+For .NET~10 and 11, the server-side totals per session were 3.1--5.5 times the k6 values for the same runtime and
+parameter set. For .NET~9 they were only 1.2--1.4 times higher. The browser leaves idle gaps of about half a
+millisecond between requests, while k6 sends them back to back. To test whether these gaps matter, we ran k6 with an
+artificial 0.6~ms pause between requests (ML-KEM-768, new server, pre-warmed). The median server-side total rose from
+41--43\us{} to 112--114\us{} on .NET~9, 152--176\us{} on .NET~10 and 154--169\us{} on .NET~11. Even encapsulation,
+which is pure computation, became 2.6--3.7 times slower. Idle gaps therefore slow down request processing on every
+runtime on this platform, and more so on .NET~10 and 11. We did not isolate the cause. A likely explanation is that
+power management lowers core performance between requests, combined with differences in how the runtimes' thread pools
+or I/O loops wait for work, but we measured neither directly.
 
 \subsection{RQ3: Concurrent workloads}\label{sec:rq3}
 \input{\resdir/tables/paper_load.tex}
 \input{\resdir/tables/paper_peak.tex}
 
 The 225 load processes served 365.3 million measured requests without a single error. At 500 clients, 44 of the 45
-runs saw connection resets while the 500 connections were being opened at the start of the warm-up (1.54 million failed
-attempts in total, all within the 15~s warm-up); none occurred during a measured phase. For every runtime and parameter set,
-throughput rises steeply from 1 to 10 clients, peaks at 50 clients, and declines slightly at 100 and 500 clients while
-latency grows roughly in proportion to the number of clients (Table~\ref{tab:paper-load}, Fig.~\ref{fig:throughput}).
-Peak throughput was 41.5k--42.1k requests/s for ML-KEM-512, 37.3k--37.8k for ML-KEM-768 and 29.2k--29.4k for
-ML-KEM-1024 on .NET~9 and 10; .NET~11 reached 6.3--9.0\% lower peaks (38.7k, 34.4k and 27.3k), with P95 at the peak of
-2.75--3.44~ms versus 2.19--2.89~ms (Table~\ref{tab:paper-peak}). The GC pause share of wall time was 2.9--9.1\% for
-.NET~11 and 0.1--5.1\% for .NET~9 and 10. At a single client, .NET~11's P99 was 0.39--0.43~ms against 0.12--0.25~ms.
+runs had connection resets while the 500 connections were being opened at the start of the warm-up (1.54 million failed
+attempts in total). All of them happened within the 15~s warm-up and none during a measured phase. For every runtime
+and parameter set, throughput rises steeply from 1 to 10 clients, peaks at 50 clients and drops slightly at 100 and 500
+clients, while latency grows roughly in proportion to the number of clients (Table~\ref{tab:paper-load},
+Fig.~\ref{fig:throughput}). On .NET~9 and 10, peak throughput was 41.5k--42.1k requests/s for ML-KEM-512, 37.3k--37.8k
+for ML-KEM-768 and 29.2k--29.4k for ML-KEM-1024. .NET~11 peaked 6.3--9.0\% lower (38.7k, 34.4k and 27.3k), with a P95
+at the peak of 2.75--3.44~ms against 2.19--2.89~ms (Table~\ref{tab:paper-peak}). Garbage collection pauses took
+2.9--9.1\% of the wall time on .NET~11 and 0.1--5.1\% on .NET~9 and 10. With a single client, the P99 of .NET~11 was
+0.39--0.43~ms against 0.12--0.25~ms.
 
-The server process never used more than 58\% of the ten cores on average, yet throughput stopped increasing beyond 50
-clients. The thread pool stabilized at about 30 threads while the number of queued work items grew to about 800 at 500
-clients. Client and server share the machine, so the saturation point reflects the combined system (the k6 client
-competes for the same cores~\cite{dubetskyy2026}) rather than a server-only limit.
+On average the server process never used more than 58\% of the ten cores, yet throughput stopped growing beyond 50
+clients. The thread pool settled at about 30 threads, while the number of queued work items grew to about 800 at 500
+clients. Because client and server run on the same machine, and the k6 client competes for the same
+cores~\cite{dubetskyy2026}, this saturation point describes the whole system and not the server alone.
 
 \begin{figure*}[!t]
 \centering
@@ -368,19 +377,22 @@ competes for the same cores~\cite{dubetskyy2026}) rather than a server-only limi
 \subsection{RQ4: Encapsulation share of latency}
 \input{\resdir/tables/paper_share.tex}
 
-Server-Timing gives the encapsulation time of each request, so its share of client-observed latency is measured per
-request rather than combined from separate experiments (Table~\ref{tab:paper-share}, Fig.~\ref{fig:share}). With one
-headless client the mean request took 0.08--0.13~ms and encapsulation accounted for 23.3--42.1\% of it; at 10 clients
-24.2--39.4\%. The share then falls to 3.4--5.0\% at 100 clients and 0.68--1.01\% at 500 clients. The absolute
-encapsulation time grows under load (21--51\us{} at one client, 91--188\us{} at 500 clients) because the operation
-competes for cores and caches, but queueing grows much faster (mean latency 11.6--20.8~ms at 500 clients). Encapsulation
-is therefore a minor contributor only when other delays dominate: a slow client, as in the original browser-based
-measurement where mean latency was about 2.4--2.9~ms~\cite{kurtaliqi2026}, or queueing under heavy load. For a fast client
-at low load it is a substantial part of the request; the sequential campaign confirms this with shares of 23.5--41.5\%
-(Table~\ref{tab:e2e}). With the browser client the share was 4.1--8.0\% on .NET~9 and 9.8--16.5\% on .NET~10 and 11
-(Table~\ref{tab:browser}): smaller than with the headless client, because the browser adds about half a millisecond
-per request, but above 3\% for every runtime and parameter set. The faster M4 platform shortens the non-cryptographic
-part of the request more than the cryptographic part, which raises the share relative to the original measurement.
+Server-Timing reports the encapsulation time of every request, so we can measure its share of the latency seen by the
+client request by request, instead of combining results from separate experiments (Table~\ref{tab:paper-share},
+Fig.~\ref{fig:share}). With one headless client, a request took 0.08--0.13~ms on average and encapsulation made up
+23.3--42.1\% of it. At 10 clients the share was 24.2--39.4\%. It then falls to 3.4--5.0\% at 100 clients and
+0.68--1.01\% at 500 clients. Encapsulation itself does get slower under load, from 21--51\us{} at one client to
+91--188\us{} at 500 clients, because it competes for cores and caches. Queueing, however, grows much faster: at 500
+clients the mean latency is 11.6--20.8~ms.
+
+Encapsulation is therefore a small part of the request only when something else dominates. This can be a slow client,
+as in the original browser measurement with a mean latency of about 2.4--2.9~ms~\cite{kurtaliqi2026}, or queueing under
+heavy load. With a fast client at low load, encapsulation is a large part of the request. The sequential campaign
+confirms this with shares of 23.5--41.5\% (Table~\ref{tab:e2e}). With the browser the share was 4.1--8.0\% on .NET~9
+and 9.8--16.5\% on .NET~10 and 11 (Table~\ref{tab:browser}). This is lower than with the headless client, because the
+browser adds about half a millisecond to each request, but it is above 3\% for every runtime and parameter set. The
+faster M4 shortens the non-cryptographic part of a request more than the cryptographic part, which raises the share
+compared with the original measurement.
 
 \begin{figure*}[!t]
 \centering
@@ -392,85 +404,91 @@ part of the request more than the cryptographic part, which raises the share rel
 \end{figure*}
 
 \subsection{Tiered compilation and sequential benchmarks}\label{sec:jit}
-In the first sequential campaign, 16 of 45 blocks showed a server-side encapsulation time that was constant at
-6--7$\times$ the backend value for the whole block of 5{,}000 requests (for example about 220\us{} instead of 31\us{} for
-ML-KEM-768), always in the first client process or processes after server start. Within one server, the same parameter
-set measured with three consecutive client processes took 225, 84 and 34\us{} (.NET~10). With tiered compilation
-disabled it took 33.7, 33.9 and 33.5\us; with the call-counting delay set to zero, 34.6, 31.6 and 31.5\us. Forcing the
-server onto efficiency cores made it slower overall but showed the same improvement between client processes, which
-rules out core placement as the cause. The observations are consistent with the runtime's call-counting delay, which
-postpones the installation of optimized code until a short period passes without new unoptimized compilation; one
-uninterrupted sequential request stream did not provide such a period, whereas the short gaps between client processes
-did. The concurrent workloads were not affected (their single-client encapsulation times match the
-backend values), but a sequential benchmark of a freshly started .NET service can report unoptimized performance even
-after thousands of warm-up requests. Warm-up should include pauses and its completion should be verified, for example
-by checking that per-block times are stable~\cite{barrett2017warmup}.
+In the first sequential campaign, 16 of 45 blocks had a server-side encapsulation time that stayed at 6--7 times the
+backend value for the whole block of 5{,}000 requests (for example about 220\us{} instead of 31\us{} for ML-KEM-768).
+This always happened in the first client process or processes after the server started. On one server, the same
+parameter set measured with three client processes in a row took 225, 84 and 34\us{} (.NET~10). With tiered
+compilation switched off it took 33.7, 33.9 and 33.5\us, and with the call-counting delay set to zero 34.6, 31.6 and
+31.5\us. When we forced the server onto the efficiency cores, it became slower overall but still improved in the same
+way from one client process to the next, so core placement was not the cause.
+
+These observations match how the runtime's call-counting delay works. It waits to install optimized code until a short
+period passes without new unoptimized compilation. One continuous stream of sequential requests never gave it such a
+period, while the short gaps between client processes did. The concurrent workloads were not affected: their
+single-client encapsulation times match the backend values. Still, a sequential benchmark of a freshly started .NET
+service can measure unoptimized code even after thousands of warm-up requests. Warm-up should therefore include pauses,
+and it should be checked that it has worked, for example by confirming that the times per block are
+stable~\cite{barrett2017warmup}.
 
 %=====================================================================================================================
 \section{Discussion}
 %=====================================================================================================================
-\textbf{Runtime upgrades.} The effect of a runtime upgrade depended on the operating point. In the backend loop and under
-concurrent load, .NET~9 and .NET~10 were indistinguishable (sequentially, .NET~10 was up to 10\% faster), and .NET~11 traded slightly faster median service calls and a
-smaller memory footprint for more frequent garbage collection, higher tail latency and 6--9\% lower peak throughput. At
-the light, gap-separated request rate of a single browser, however, .NET~10 and 11 needed 56--109\% more time per
-request than .NET~9. A runtime upgrade should therefore be evaluated at the request rates the service actually sees,
-including light load, and on tail latency, GC behavior and throughput, not only on median speed under load.
+\textbf{Runtime upgrades.} Whether a runtime upgrade helped depended on how the service was used. In the backend loop
+and under concurrent load, .NET~9 and .NET~10 performed the same (in the sequential test .NET~10 was up to 10\% faster).
+.NET~11 made the service calls slightly faster at the median and used less memory, but it collected garbage more often,
+had higher tail latency and reached 6--9\% lower peak throughput. With the light request rate of a single browser,
+however, where requests arrive with gaps between them, .NET~10 and 11 needed 56--109\% more time per request than
+.NET~9. A runtime upgrade should therefore be tested at the request rates the service really sees, including light
+load, and judged on tail latency, garbage collection and throughput, not only on median speed under load.
 
-\textbf{Platform.} Because the implementation is scalar managed code, ML-KEM on ARM64 needs no platform-specific
-optimization to be fast; even the full ML-KEM-1024 decryption call completes in at most about 61\us. This complements
-results for native code, where SIMD implementation effort dominates~\cite{becker2022neon}.
+\textbf{Platform.} The implementation is plain scalar managed code, yet ML-KEM is fast on ARM64 without any
+platform-specific tuning: even the complete ML-KEM-1024 decryption call takes at most about 61\us. This complements
+studies of native code, where most of the effort goes into SIMD implementations~\cite{becker2022neon}.
 
-\textbf{Request rate.} Per-request cost was not a property of the code alone: idle gaps between requests made even
-the pure computation 2.6--3.7$\times$ slower on every runtime. Benchmarks that send requests back to back, including our
-k6 measurements, therefore describe a busy server; a lightly loaded service on the same hardware is slower per request.
-This matters for statements about absolute latency and about the cryptographic share.
+\textbf{Request rate.} The cost of a request did not depend on the code alone. Idle gaps between requests made even
+the pure computation 2.6--3.7 times slower on every runtime. Benchmarks that send requests back to back, including our
+k6 measurements, therefore describe a busy server. A lightly used service on the same hardware is slower per request.
+This matters for any statement about absolute latency or about the share of cryptography.
 
-\textbf{Share of latency.} Our results agree with Lingala et al.~\cite{lingala2026s3} that ML-KEM's cost is
-unremarkable in most operating points, but the per-request decomposition shows why: under load, queueing grows faster
-than the (also increasing) cryptographic time. Statements such as ``cryptography is below 3\% of request time''
-describe a particular client and load level and should be reported with both. The platform-dependence of conclusions
-across layers~\cite{rios2026} is visible here as well: backend times alone do not predict system-level behavior.
+\textbf{Share of latency.} Like Lingala et al.~\cite{lingala2026s3}, we find that ML-KEM's cost is not significant in
+most situations. The per-request breakdown shows why: under load, queueing grows faster than the cryptographic time,
+even though that time grows too. A statement such as ``cryptography is below 3\% of request time'' is only true for a
+particular client and load level, and should always be reported together with both. Rios and Montenegro observed that
+conclusions can change between layers~\cite{rios2026}, and we see the same here: backend times alone do not predict how
+the whole system behaves.
 
-\textbf{Operational limits.} On this machine a single process sustained about 29k--42k encryption requests per
-second without errors, well above typical key-establishment rates of a web application. The practical limits we
-observed are thread pool queueing and garbage collection, not ML-KEM.
+\textbf{Operational limits.} On this machine a single process handled about 29k--42k encryption requests per second
+without errors, far more than a typical web application needs for key establishment. The limits we actually observed
+were thread pool queueing and garbage collection, not ML-KEM.
 
 %=====================================================================================================================
 \section{Threats to Validity}
 %=====================================================================================================================
-\textbf{Internal.} Client and server share one machine; under high concurrency k6 competes for CPU with the server, so
-saturation figures describe the combined system. macOS schedules threads across performance and efficiency cores and
-affinity cannot be pinned, which adds variance. One backend process (.NET~9, run~5) coincided with background system
-activity; its medians changed little (e.g.\ 27.3 vs.\ about 25.5\us{} for ML-KEM-512 decapsulation) but its means and
-P99 rose; it was retained as planned, and medians are the primary statistic. Five runs per configuration limit
-statistical power; confidence intervals are reported throughout for this reason. Power management could not be
-controlled without administrator rights, and the browser results depend on it (Section~\ref{sec:e2e}). One browser
-session (.NET~10, run~1) was markedly slower than the other four for ML-KEM-1024; it was retained.
+\textbf{Internal.} Client and server run on the same machine. Under high concurrency k6 competes with the server for
+CPU, so the saturation figures describe the whole system. macOS spreads threads over performance and efficiency cores,
+and we could not pin them to specific cores, which adds variance. One backend process (.NET~9, run~5) ran at the same
+time as background system activity. Its medians changed little (for example 27.3 against about 25.5\us{} for
+ML-KEM-512 decapsulation), but its means and P99 rose. We kept it, as planned, and use medians as the main statistic.
+Five runs per configuration limit statistical power, which is why we report confidence intervals throughout. We could
+not control power management without administrator rights, and the browser results depend on it
+(Section~\ref{sec:e2e}). One browser session (.NET~10, run~1) was clearly slower than the other four for ML-KEM-1024;
+we kept it.
 
-\textbf{Construct.} The headless client measures a fast, minimal client stack; the browser replication represents the
-original method, with one browser version (Chrome~158) and a timer resolution of 0.1~ms, which makes browser medians
-coarse. Loopback networking excludes real network latency, and TLS~1.2 (macOS) differs from the TLS~1.3 likely
-negotiated on the original Windows platform. The FIPS~203 Section~7.3 check adds 3.3--4.9\% to decapsulation, which must be considered
-when comparing with implementations that omit it.
+\textbf{Construct.} The headless client represents a fast, minimal client. The browser replication follows the
+original method, but uses only one browser version (Chrome~158) and a timer resolution of 0.1~ms, so browser medians are
+approximate. All traffic went over loopback, so real network latency is not included. Our connections used TLS~1.2
+(macOS), while the original Windows platform most likely used TLS~1.3. The FIPS~203 Section~7.3 check adds 3.3--4.9\%
+to decapsulation, which has to be taken into account when comparing with implementations that skip it.
 
-\textbf{External.} Results apply to one Apple M4 machine, Bouncy Castle~2.6.2 and the stated runtime versions; native
-ML-KEM providers and hybrid schemes were out of scope. The comparison with the original Intel results is a
-platform-level observation, not a controlled experiment. Energy consumption was not measured.
+\textbf{External.} The results apply to one Apple M4 machine, Bouncy Castle~2.6.2 and the runtime versions stated
+above. Native ML-KEM providers and hybrid schemes were outside the scope. The comparison with the original Intel results
+compares whole platforms and is not a controlled experiment. We did not measure energy consumption.
 
 %=====================================================================================================================
 \section{Conclusion and Future Work}
 %=====================================================================================================================
-A pure managed ML-KEM implementation in an unchanged .NET web application runs every operation in tens of
-microseconds on Apple Silicon under .NET~9, 10 and 11 and sustains tens of thousands of requests per second without
-errors. In the backend loop and under concurrent load, runtime evolution barely moves median performance, and .NET~11 lowers memory use but
-increases garbage collection frequency, tail latency and peak-throughput cost; at the light request rate of a single
-browser, .NET~10 and 11 are markedly slower than .NET~9. The cryptographic share of request time is not a fixed
-property: it is 4--42\% at light load depending on client and runtime, and about 1\% under heavy load; the earlier
-``below 3\%'' result was not reproduced on this platform. Future work: the platform ML-KEM API on Linux
-(OpenSSL) and Windows (CNG) as a native comparison; hybrid key agreement~\cite{rfc10024}; a controlled rerun on
-x86-64 with the same scripts; separate client and server machines; GC configuration experiments for .NET~11; isolating
-the light-load slowdown of .NET~10 and 11 (thread pool and I/O wait behavior, power management); and energy
-measurements.
+A pure managed ML-KEM implementation, inside an otherwise unchanged .NET web application, performs every operation in
+tens of microseconds on Apple Silicon under .NET~9, 10 and 11, and handles tens of thousands of requests per second
+without errors. In the backend loop and under concurrent load, the runtime version hardly changes median performance.
+.NET~11 uses less memory, but collects garbage more often, has higher tail latency and reaches a lower peak throughput.
+At the light request rate of a single browser, .NET~10 and 11 are clearly slower than .NET~9. The share of request time
+spent on cryptography is not fixed: at light load it is 4--42\%, depending on the client and the runtime, and under
+heavy load it is about 1\%. The earlier ``below 3\%'' result could not be reproduced on this platform.
+
+Future work includes: the built-in .NET ML-KEM API on Linux (OpenSSL) and Windows (CNG) as a native comparison; hybrid
+key agreement~\cite{rfc10024}; a controlled rerun on x86-64 with the same scripts; separate machines for client and
+server; experiments with GC settings on .NET~11; finding the cause of the light-load slowdown of .NET~10 and 11 (thread
+pool and I/O waiting, power management); and energy measurements.
 
 \section*{Data Availability}
 Source code, test vectors, orchestration scripts, raw measurements and analysis scripts are available in the project
