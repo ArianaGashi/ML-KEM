@@ -95,7 +95,7 @@ variables under study.
 
 \textbf{Contributions.}
 (i)~A multi-targeted (net9.0/net10.0/net11.0) version of the original application with correctness tests based on NIST
-ACVP vectors~\cite{acvpserver}, a FIPS~203 \S7.3 input check that the library omits, and per-request latency
+ACVP vectors~\cite{acvpserver}, a FIPS~203 Section~7.3 input check that the library omits, and per-request latency
 decomposition via W3C Server-Timing~\cite{w3cservertiming};
 (ii)~a replicated measurement campaign (process-level replication, 95\% confidence intervals, effect sizes, multiplicity
 correction) of backend operations, sequential end-to-end requests and concurrent load from 1 to 500 clients;
@@ -112,8 +112,8 @@ the request rate itself changes per-request cost on this platform; and
 ML-KEM provides key generation, encapsulation (public key $\rightarrow$ ciphertext and 32-byte shared secret) and
 decapsulation (decapsulation key and ciphertext $\rightarrow$ shared secret) for three parameter sets: ML-KEM-512, -768
 and -1024 with module rank $k = 2, 3, 4$~\cite{fips203}. FIPS~203 requires input checks before use of imported keys:
-a modulus check of the encapsulation key (\S7.2) and, for the decapsulation key, a length check and a hash check that
-the embedded $H(\mathrm{ek})$ matches the embedded encapsulation key (\S7.3). Decapsulation uses implicit rejection: an
+a modulus check of the encapsulation key (Section~7.2) and, for the decapsulation key, a length check and a hash check that
+the embedded $H(\mathrm{ek})$ matches the embedded encapsulation key (Section~7.3). Decapsulation uses implicit rejection: an
 invalid ciphertext yields a pseudorandom secret instead of an error.
 
 \subsection{The .NET runtime}
@@ -174,9 +174,9 @@ shared secret. Request and response formats are unchanged. The changes are limit
 \item \textbf{Multi-targeting.} One source tree targets net9.0, net10.0 and net11.0 with the same Bouncy Castle
 version; only the API documentation packages (not on the measured path) differ per framework.
 \item \textbf{Explicit FIPS~203 interface.} \texttt{Encapsulate} and \texttt{Decapsulate} operate on encoded keys, as in
-FIPS~203. Our known-answer tests showed that Bouncy Castle~2.6.2 performs the \S7.2 encapsulation-key check but accepts
-all 15 NIST decapsulation keys with a modified $H(\mathrm{ek})$ (\S7.3). Because the API receives the decapsulation key
-from the client, the service now performs the \S7.3 length and hash checks (SHA3-256, constant-time comparison). This
+FIPS~203. Our known-answer tests showed that Bouncy Castle~2.6.2 performs the encapsulation-key check of Section~7.2 but accepts
+all 15 NIST decapsulation keys with a modified $H(\mathrm{ek})$ (Section~7.3). Because the API receives the decapsulation key
+from the client, the service now performs the length and hash checks of Section~7.3 (SHA3-256, constant-time comparison). This
 check is included in the decapsulation measurements; its cost is measured separately (\emph{dkcheck}).
 \item \textbf{Latency decomposition.} When enabled for experiments, the server adds a W3C Server-Timing
 header~\cite{w3cservertiming} with the total server time, the service time and the encapsulation time of each request.
@@ -188,8 +188,8 @@ measurement method (\texttt{performance.now()} around sequential requests) and r
 \end{enumerate}
 
 Correctness is verified by 163 tests that pass on all three runtimes: NIST ACVP~\cite{acvpserver} key generation,
-encapsulation (fixed randomness) and decapsulation vectors including implicit rejection; FIPS~203 \S7.2 and \S7.3
-key checks; round trips and tamper detection; and API contract tests.
+encapsulation (fixed randomness) and decapsulation vectors including implicit rejection; FIPS~203 key checks
+(Sections~7.2 and~7.3); round trips and tamper detection; and API contract tests.
 
 %=====================================================================================================================
 \section{Methodology}
@@ -256,7 +256,7 @@ differences therefore rests on Welch's test together with the practical threshol
 %=====================================================================================================================
 \subsection{RQ1: Runtime evolution}
 Table~\ref{tab:paper-backend} lists backend medians and pooled P99 values. Medians range from 15.8\us{} (ML-KEM-512 key
-generation) to 61.3\us{} (ML-KEM-1024 decryption, including AES-GCM). The \S7.3 input check costs 1.2--1.9\us,
+generation) to 61.3\us{} (ML-KEM-1024 decryption, including AES-GCM). The FIPS~203 input check of Section~7.3 costs 1.2--1.9\us,
 i.e.\ 3.3--4.9\% of decapsulation. Allocations per operation differ by less than 0.5\% between runtimes.
 
 \input{\resdir/tables/paper_backend.tex}
@@ -450,7 +450,7 @@ session (.NET~10, run~1) was markedly slower than the other four for ML-KEM-1024
 \textbf{Construct.} The headless client measures a fast, minimal client stack; the browser replication represents the
 original method, with one browser version (Chrome~158) and a timer resolution of 0.1~ms, which makes browser medians
 coarse. Loopback networking excludes real network latency, and TLS~1.2 (macOS) differs from the TLS~1.3 likely
-negotiated on the original Windows platform. The \S7.3 check adds 3.3--4.9\% to decapsulation, which must be considered
+negotiated on the original Windows platform. The FIPS~203 Section~7.3 check adds 3.3--4.9\% to decapsulation, which must be considered
 when comparing with implementations that omit it.
 
 \textbf{External.} Results apply to one Apple M4 machine, Bouncy Castle~2.6.2 and the stated runtime versions; native

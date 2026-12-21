@@ -707,7 +707,7 @@ def paper_tables(backend, load, out):
         lines = [r"\begin{table*}[!t]", r"\centering",
                  r"\caption{Backend execution time on Apple M4 (\textmu s): mean of the five per-run medians and pooled P99 "
                  r"(5 runs $\times$ 10{,}000 iterations per cell). \emph{encrypt}/\emph{decrypt} are the full service calls; "
-                 r"\emph{dkcheck} is the FIPS~203 \S7.3 input check included in \emph{decaps} and \emph{decrypt}.}",
+                 r"\emph{dkcheck} is the FIPS~203 Section~7.3 input check included in \emph{decaps} and \emph{decrypt}.}",
                  r"\label{tab:paper-backend}", r"\footnotesize", r"\setlength{\tabcolsep}{4pt}",
                  r"\begin{tabular}{llrrrrrrr}", r"\hline",
                  r" & & \multicolumn{3}{c}{Median} & \multicolumn{3}{c}{P99} & \\",
